@@ -1,0 +1,124 @@
+{
+    "m19_cryptographic_key_references": {
+        "table": "tbl_16_m19_cryptographic_key_references",
+        "title": "Trazabilidad QR · Cryptographic Key References",
+        "fields": {},
+        "columns": {
+            "company_id": "Company Id",
+            "key_reference_code": "Key Reference Code",
+            "provider_code": "Provider Code",
+            "external_key_uri": "External Key Uri",
+            "algorithm_code": "Algorithm Code",
+            "key_purpose": "Key Purpose",
+            "status": "Status",
+            "valid_from": "Valid From",
+            "valid_to": "Valid To",
+            "created_by_user_id": "Created By User Id",
+            "created_at": "Created At"
+        },
+        "search": [
+            "key_reference_code",
+            "provider_code",
+            "external_key_uri",
+            "algorithm_code",
+            "key_purpose",
+            "status"
+        ],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "filters": {
+            "status": [
+                "ACTIVE",
+                "INACTIVE",
+                "DRAFT",
+                "PENDING",
+                "SENT",
+                "ACCEPTED_SIMULATED",
+                "REJECTED_SIMULATED",
+                "CANCELLED",
+                "QUEUED",
+                "RUNNING",
+                "COMPLETED",
+                "FAILED",
+                "SIMULATED",
+                "REVOKED",
+                "EXPIRED"
+            ]
+        },
+        "includeGlobal": true,
+        "readOnly": true
+    },
+    "m19_qr_identifiers": {
+        "table": "tbl_16_m19_qr_identifiers",
+        "title": "Trazabilidad QR · Qr Identifiers",
+        "fields": {},
+        "columns": {
+            "company_id": "Company Id",
+            "module_code": "Module Code",
+            "entity_type": "Entity Type",
+            "entity_id": "Entity Id",
+            "key_reference_id": "Key Reference Id",
+            "qr_token_hash": "Qr Token Hash",
+            "created_by_user_id": "Created By User Id",
+            "status": "Status",
+            "created_at": "Created At",
+            "expires_at": "Expires At",
+            "revoked_at": "Revoked At"
+        },
+        "search": [
+            "module_code",
+            "entity_type",
+            "status"
+        ],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "filters": {
+            "status": [
+                "ACTIVE",
+                "INACTIVE",
+                "DRAFT",
+                "PENDING",
+                "SENT",
+                "ACCEPTED_SIMULATED",
+                "REJECTED_SIMULATED",
+                "CANCELLED",
+                "QUEUED",
+                "RUNNING",
+                "COMPLETED",
+                "FAILED",
+                "SIMULATED",
+                "REVOKED",
+                "EXPIRED"
+            ]
+        },
+        "readOnly": true
+    },
+    "m19_qr_validation_events": {
+        "table": "tbl_16_m19_qr_validation_events",
+        "title": "Trazabilidad QR · Qr Validation Events",
+        "fields": {},
+        "columns": {
+            "company_id": "Company Id",
+            "qr_identifier_id": "Qr Identifier Id",
+            "validated_by_user_id": "Validated By User Id",
+            "validation_result": "Validation Result",
+            "reason_code": "Reason Code",
+            "validated_at": "Validated At",
+            "source_ip_hash": "Source Ip Hash",
+            "created_at": "Created At"
+        },
+        "search": [
+            "reason_code",
+            "source_ip_hash"
+        ],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "readOnly": true
+    }
+}

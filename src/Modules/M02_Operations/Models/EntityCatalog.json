@@ -1,0 +1,393 @@
+﻿{
+    "process_definitions":  {
+                                "table":  "tbl_16_m2_process_definitions",
+                                "title":  "Definiciones de procesos",
+                                "createLabel": "Nueva definición de proceso",
+                                "fieldHelp": {
+                                    "company_id": "Se asigna automáticamente a la empresa activa de la sesión.",
+                                    "branch_id": "Limita el proceso a una sucursal autorizada; vacío significa que aplica a toda la empresa.",
+                                    "process_code": "Identificador estable generado por el sistema; se muestra como referencia, pero no se edita.",
+                                    "process_name": "Nombre claro que identifica el proceso, por ejemplo: Recepción de mercancía.",
+                                    "description": "Resume el propósito y el resultado esperado del proceso.",
+                                    "process_category": "El esquema conserva esta clasificación, pero actualmente ningún servicio ni filtro la utiliza.",
+                                    "version": "La versión inicial la establece el sistema y no se modifica desde el formulario.",
+                                    "status": "Las nuevas definiciones se guardan como borrador; active el proceso desde su detalle.",
+                                    "configuration_json": "Campo técnico opcional. Actualmente no hay una estructura ni un consumidor funcional definido; solo se valida que el texto sea JSON válido."
+                                },
+                                "hiddenFields": ["company_id", "process_code", "process_category", "version", "status"],
+                                "hiddenDetailFields": ["company_id", "process_category"],
+                                "advancedFields": ["configuration_json"],
+                                "includeCompanyWideBranch": true,
+                                "fields":  {
+                                               "company_id":  [
+                                                                  "Empresa",
+                                                                  "ref:companies",
+                                                                  true
+                                                              ],
+                                               "branch_id":  [
+                                                                 "Sucursal (opcional)",
+                                                                 "ref:branches",
+                                                                 false
+                                                             ],
+                                               "process_code":  [
+                                                                    "Código",
+                                                                    "text",
+                                                                    true
+                                                                ],
+                                               "process_name":  [
+                                                                    "Nombre",
+                                                                    "text",
+                                                                    true
+                                                                ],
+                                               "description":  [
+                                                                   "Descripción",
+                                                                   "text",
+                                                                   false
+                                                               ],
+                                               "process_category":  [
+                                                                        "Categoría",
+                                                                        "text",
+                                                                        true,
+                                                                        "GENERAL"
+                                                                    ],
+                                               "version":  [
+                                                               "Versión",
+                                                               "integer",
+                                                               true,
+                                                               "1"
+                                                           ],
+                                               "status":  [
+                                                              "Estado",
+                                                              "enum:DRAFT|ACTIVE|INACTIVE|ARCHIVED",
+                                                              true,
+                                                              "DRAFT"
+                                                          ],
+                                               "configuration_json":  [
+                                                                          "Configuración JSON",
+                                                                          "json",
+                                                                          false
+                                                                      ]
+                                           },
+                                "columns":  {
+                                                "process_code":  "Código",
+                                                "process_name":  "Proceso",
+                                                "company_id":  "Empresa",
+                                                "branch_id":  "Sucursal",
+                                                "status":  "Estado",
+                                                "version":  "Versión"
+                                            },
+                                "search":  [
+                                               "process_code",
+                                               "process_name",
+                                               "description"
+                                           ],
+                                "filters":  {
+                                                "status":  [
+                                                               "DRAFT",
+                                                               "ACTIVE",
+                                                               "INACTIVE",
+                                                               "ARCHIVED"
+                                                           ]
+                                            },
+                                "archive":  [
+                                                "status",
+                                                "INACTIVE"
+                                            ]
+                            },
+    "process_steps":  {
+                          "table":  "tbl_16_m2_process_steps",
+                          "title":  "Pasos de proceso",
+                          "createLabel": "Nuevo paso de proceso",
+                          "fieldHelp": {
+                              "process_definition_id": "Definición propietaria del paso; solo se muestran procesos de la empresa activa.",
+                              "step_code": "Identificador interno único dentro de la definición, asignado por el sistema.",
+                              "step_name": "Nombre de la actividad que debe completarse.",
+                              "sequence_number": "Posición del paso dentro del proceso. Debe ser un número entero único.",
+                              "step_type": "Tipo de actividad disponible en el flujo actual.",
+                              "is_required": "Indica si el paso debe completarse para continuar.",
+                              "instructions": "Indicaciones visibles para quien ejecute esta actividad.",
+                              "configuration_json": "Parámetros técnicos opcionales. No existe un consumidor definido en el servicio actual; solo se valida JSON.",
+                              "status": "Los pasos nuevos quedan activos; desactive un paso desde el flujo normal de mantenimiento."
+                          },
+                          "hiddenFields": ["step_code", "status"],
+                          "advancedFields": ["configuration_json"],
+                          "tenantParent": ["tbl_16_m2_process_definitions", "process_definition_id"],
+                          "tenantBranchParent": ["tbl_16_m2_process_definitions", "process_definition_id"],
+                          "includeCompanyWideBranch": true,
+                          "fields":  {
+                                         "process_definition_id":  [
+                                                                       "Proceso",
+                                                                       "ref:process_definitions",
+                                                                       true
+                                                                   ],
+                                         "step_code":  [
+                                                           "Código",
+                                                           "text",
+                                                           true
+                                                       ],
+                                         "step_name":  [
+                                                           "Nombre",
+                                                           "text",
+                                                           true
+                                                       ],
+                                         "sequence_number":  [
+                                                                 "Orden",
+                                                                 "integer",
+                                                                 true
+                                                             ],
+                                         "step_type":  [
+                                                           "Tipo",
+                                                           "enum:TASK|APPROVAL|CONDITION|NOTIFICATION|AUTOMATIC",
+                                                           true,
+                                                           "TASK"
+                                                       ],
+                                         "is_required":  [
+                                                             "Obligatorio",
+                                                             "bool",
+                                                             true,
+                                                             "1"
+                                                         ],
+                                         "instructions":  [
+                                                              "Instrucciones",
+                                                              "text",
+                                                              false
+                                                          ],
+                                         "configuration_json":  [
+                                                                    "Configuración JSON",
+                                                                    "json",
+                                                                    false
+                                                                ],
+                                         "status":  [
+                                                        "Estado",
+                                                        "enum:ACTIVE|INACTIVE",
+                                                        true,
+                                                        "ACTIVE"
+                                                    ]
+                                     },
+                          "columns":  {
+                                          "step_code":  "Código",
+                                          "step_name":  "Paso",
+                                          "process_definition_id":  "Proceso",
+                                          "sequence_number":  "Orden",
+                                          "status":  "Estado"
+                                      },
+                          "search":  [
+                                         "step_code",
+                                         "step_name",
+                                         "instructions"
+                                     ],
+                          "filters":  {
+                                          "status":  [
+                                                         "ACTIVE",
+                                                         "INACTIVE"
+                                                     ]
+                                      },
+                          "archive":  [
+                                          "status",
+                                          "INACTIVE"
+                                      ]
+                      },
+    "process_instances":  {
+                              "table":  "tbl_16_m2_process_instances",
+                              "title":  "Ejecuciones de procesos",
+                              "createLabel": "Iniciar una ejecución",
+                              "fieldHelp": {
+                                  "process_definition_id": "Seleccione una definición activa de la empresa.",
+                                  "branch_id": "Sucursal autorizada para esta ejecución; vacío aplica al ámbito general de la empresa.",
+                                  "instance_code": "Código de seguimiento generado automáticamente al iniciar la ejecución.",
+                                  "instance_name": "Nombre opcional para distinguir esta ejecución concreta.",
+                                  "priority": "Nivel de atención requerido para esta ejecución.",
+                                  "context_json": "Contexto técnico opcional en JSON; el módulo actual lo conserva pero no lo interpreta."
+                              },
+                              "hiddenFields": ["instance_code"],
+                              "hiddenDetailFields": ["company_id"],
+                              "advancedFields": ["context_json"],
+                              "includeCompanyWideBranch": true,
+                              "tenantParent": ["tbl_16_m2_process_definitions", "process_definition_id"],
+                              "fields":  {
+                                             "process_definition_id":  [
+                                                                           "Definición",
+                                                                           "ref:active_process_definitions",
+                                                                           true
+                                                                       ],
+                                             "branch_id":  [
+                                                               "Sucursal (opcional)",
+                                                               "ref:branches",
+                                                               false
+                                                           ],
+                                             "instance_code":  [
+                                                                   "Código de ejecución",
+                                                                   "text",
+                                                                   true
+                                                               ],
+                                             "instance_name":  [
+                                                                   "Nombre",
+                                                                   "text",
+                                                                   false
+                                                               ],
+                                             "priority":  [
+                                                              "Prioridad",
+                                                              "enum:LOW|NORMAL|HIGH|CRITICAL",
+                                                              true,
+                                                              "NORMAL"
+                                                          ],
+                                             "context_json":  [
+                                                                  "Contexto JSON",
+                                                                  "json",
+                                                                  false
+                                                              ]
+                                         },
+                              "columns":  {
+                                              "instance_code":  "Código",
+                                              "instance_name":  "Ejecución",
+                                              "process_definition_id":  "Definición",
+                                              "branch_id":  "Sucursal",
+                                              "status":  "Estado",
+                                              "priority":  "Prioridad"
+                                          },
+                              "search":  [
+                                             "instance_code",
+                                             "instance_name"
+                                         ],
+                              "filters":  {
+                                              "status":  [
+                                                             "PENDING",
+                                                             "IN_PROGRESS",
+                                                             "PAUSED",
+                                                             "COMPLETED",
+                                                             "CANCELLED",
+                                                             "FAILED"
+                                                         ]
+                                          }
+                          },
+    "process_tasks":  {
+                          "table":  "tbl_16_m2_process_tasks",
+                          "title":  "Tareas",
+                          "createLabel": "Nueva tarea",
+                          "fieldHelp": {
+                              "instance_id": "Ejecución a la que pertenece la tarea; debe ser de la empresa activa.",
+                              "process_step_id": "Paso de la misma definición asociada a la ejecución.",
+                              "task_code": "Identificador generado por el sistema dentro de la ejecución.",
+                              "title": "Resumen breve de la actividad pendiente.",
+                              "description": "Detalle opcional del trabajo que debe realizarse.",
+                              "priority": "Nivel de atención de esta tarea.",
+                              "assigned_to_reference": "Referencia manual de asignación. No existe vínculo con usuarios M05 en este módulo.",
+                              "due_at": "Fecha límite opcional para completar la tarea.",
+                              "result_json": "Resultado técnico opcional en JSON; el módulo actual lo conserva pero no lo interpreta."
+                          },
+                          "hiddenFields": ["task_code"],
+                          "hiddenDetailFields": ["company_id"],
+                          "advancedFields": ["result_json"],
+                          "tenantBranchParent": ["tbl_16_m2_process_instances", "instance_id"],
+                          "includeCompanyWideBranch": true,
+                          "fields":  {
+                                         "instance_id":  [
+                                                             "Ejecución",
+                                                             "ref:process_instances",
+                                                             true
+                                                         ],
+                                         "process_step_id":  [
+                                                                 "Paso",
+                                                                 "ref:active_process_steps",
+                                                                 true
+                                                             ],
+                                         "task_code":  [
+                                                           "Código",
+                                                           "text",
+                                                           true
+                                                       ],
+                                         "title":  [
+                                                       "Título",
+                                                       "text",
+                                                       true
+                                                   ],
+                                         "description":  [
+                                                             "Descripción",
+                                                             "text",
+                                                             false
+                                                         ],
+                                         "priority":  [
+                                                          "Prioridad",
+                                                          "enum:LOW|NORMAL|HIGH|CRITICAL",
+                                                          true,
+                                                          "NORMAL"
+                                                      ],
+                                         "assigned_to_reference":  [
+                                                                       "Referencia de asignación (sin vínculo M5)",
+                                                                       "text",
+                                                                       false
+                                                                   ],
+                                         "due_at":  [
+                                                        "Vence el",
+                                                        "datetime",
+                                                        false
+                                                    ],
+                                         "result_json":  [
+                                                             "Resultado JSON",
+                                                             "json",
+                                                             false
+                                                         ]
+                                     },
+                          "columns":  {
+                                          "task_code":  "Código",
+                                          "title":  "Tarea",
+                                          "instance_id":  "Ejecución",
+                                          "status":  "Estado",
+                                          "priority":  "Prioridad",
+                                          "due_at":  "Vence"
+                                      },
+                          "search":  [
+                                         "task_code",
+                                         "title",
+                                         "description",
+                                         "assigned_to_reference"
+                                     ],
+                          "filters":  {
+                                          "status":  [
+                                                         "PENDING",
+                                                         "ASSIGNED",
+                                                         "IN_PROGRESS",
+                                                         "BLOCKED",
+                                                         "COMPLETED",
+                                                         "CANCELLED"
+                                                     ]
+                                      }
+                      },
+    "task_history":  {
+                         "table":  "tbl_16_m2_process_task_history",
+                         "title":  "Historial de tareas",
+                         "readOnly":  true,
+                         "hiddenDetailFields": ["actor_reference", "event_data_json"],
+                         "tenantParent": ["tbl_16_m2_process_tasks", "task_id"],
+                         "fields":  [
+
+                                    ],
+                         "columns":  {
+                                         "task_id":  "Tarea",
+                                         "event_type":  "Evento",
+                                         "previous_status":  "Estado anterior",
+                                         "new_status":  "Estado nuevo",
+                                         "occurred_at":  "Fecha",
+                                         "notes":  "Notas"
+                                     },
+                         "search":  [
+                                        "event_type",
+                                        "actor_reference",
+                                        "notes"
+                                    ],
+                         "filters":  {
+                                         "event_type":  [
+                                                            "CREATED",
+                                                            "ASSIGNED",
+                                                            "STATUS_CHANGED",
+                                                            "COMMENTED",
+                                                            "STARTED",
+                                                            "COMPLETED",
+                                                            "BLOCKED",
+                                                            "REOPENED"
+                                                        ]
+                                     },
+                         "parentFilter":  "task_id",
+                         "order":  "occurred_at ASC, id ASC"
+                     }
+}

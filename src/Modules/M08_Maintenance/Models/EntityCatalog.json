@@ -1,0 +1,371 @@
+{
+    "m8_assets": {
+        "table": "tbl_16_m8_assets",
+        "title": "M8 Assets",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                true
+            ],
+            "warehouse_location_id": [
+                "Warehouse Location Id",
+                "ref:m4_warehouse_locations",
+                false
+            ],
+            "asset_code": [
+                "Asset Code",
+                "text",
+                true
+            ],
+            "asset_name": [
+                "Asset Name",
+                "text",
+                true
+            ],
+            "asset_type": [
+                "Asset Type",
+                "text",
+                false,
+                "GENERAL"
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|INACTIVE|RETIRED",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "branch_id": "Branch Id",
+            "warehouse_location_id": "Warehouse Location Id",
+            "asset_code": "Asset Code",
+            "asset_name": "Asset Name",
+            "asset_type": "Asset Type",
+            "status": "Status"
+        },
+        "search": [
+            "asset_code",
+            "asset_name"
+        ],
+        "order": "id DESC"
+    },
+    "m8_maintenance_plans": {
+        "table": "tbl_16_m8_maintenance_plans",
+        "title": "M8 Maintenance Plans",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "asset_id": [
+                "Asset Id",
+                "ref:m8_assets",
+                true
+            ],
+            "plan_code": [
+                "Plan Code",
+                "text",
+                true
+            ],
+            "plan_name": [
+                "Plan Name",
+                "text",
+                true
+            ],
+            "trigger_type": [
+                "Trigger Type",
+                "enum:CALENDAR|METER|EVENT|MANUAL",
+                true
+            ],
+            "frequency_value": [
+                "Frequency Value",
+                "integer",
+                false
+            ],
+            "frequency_unit": [
+                "Frequency Unit",
+                "enum:DAY|WEEK|MONTH|YEAR|HOUR|CYCLE",
+                false
+            ],
+            "next_due_at": [
+                "Next Due At",
+                "datetime",
+                false
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|INACTIVE|CLOSED",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "asset_id": "Asset Id",
+            "plan_code": "Plan Code",
+            "plan_name": "Plan Name",
+            "trigger_type": "Trigger Type",
+            "frequency_value": "Frequency Value",
+            "frequency_unit": "Frequency Unit",
+            "next_due_at": "Next Due At",
+            "status": "Status"
+        },
+        "search": [
+            "plan_code",
+            "plan_name"
+        ],
+        "tenantBranchParent": [
+            "tbl_16_m8_assets",
+            "asset_id"
+        ],
+        "order": "id DESC"
+    },
+    "m8_maintenance_plan_tasks": {
+        "table": "tbl_16_m8_maintenance_plan_tasks",
+        "title": "M8 Maintenance Plan Tasks",
+        "fields": {
+            "maintenance_plan_id": [
+                "Maintenance Plan Id",
+                "ref:m8_maintenance_plans",
+                true
+            ],
+            "task_sequence": [
+                "Task Sequence",
+                "integer",
+                true
+            ],
+            "task_name": [
+                "Task Name",
+                "text",
+                true
+            ],
+            "instructions": [
+                "Instructions",
+                "text",
+                false
+            ],
+            "estimated_minutes": [
+                "Estimated Minutes",
+                "integer",
+                false
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|INACTIVE",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "maintenance_plan_id": "Maintenance Plan Id",
+            "task_sequence": "Task Sequence",
+            "task_name": "Task Name",
+            "estimated_minutes": "Estimated Minutes",
+            "status": "Status"
+        },
+        "search": [
+            "task_name"
+        ],
+        "order": "id DESC",
+        "tenantParent": [
+            "tbl_16_m8_maintenance_plans",
+            "maintenance_plan_id"
+        ]
+    },
+    "m8_work_orders": {
+        "table": "tbl_16_m8_work_orders",
+        "title": "M8 Work Orders",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                true
+            ],
+            "asset_id": [
+                "Asset Id",
+                "ref:m8_assets",
+                true
+            ],
+            "maintenance_plan_id": [
+                "Maintenance Plan Id",
+                "ref:m8_maintenance_plans",
+                false
+            ],
+            "work_order_number": [
+                "Work Order Number",
+                "text",
+                true
+            ],
+            "work_type": [
+                "Work Type",
+                "enum:PREVENTIVE|CORRECTIVE|INSPECTION|OTHER",
+                true
+            ],
+            "priority": [
+                "Priority",
+                "enum:LOW|MEDIUM|HIGH|CRITICAL",
+                false,
+                "MEDIUM"
+            ],
+            "assigned_user_id": [
+                "Assigned User Id",
+                "ref:m5_users",
+                false
+            ],
+            "scheduled_at": [
+                "Scheduled At",
+                "datetime",
+                false
+            ],
+            "description": [
+                "Description",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "branch_id": "Branch Id",
+            "asset_id": "Asset Id",
+            "maintenance_plan_id": "Maintenance Plan Id",
+            "work_order_number": "Work Order Number",
+            "work_type": "Work Type",
+            "priority": "Priority",
+            "status": "Status",
+            "assigned_user_id": "Assigned User Id",
+            "scheduled_at": "Scheduled At"
+        },
+        "search": [
+            "work_order_number",
+            "description"
+        ],
+        "order": "id DESC"
+    },
+    "m8_work_order_tasks": {
+        "table": "tbl_16_m8_work_order_tasks",
+        "title": "M8 Work Order Tasks",
+        "fields": {
+            "work_order_id": [
+                "Work Order Id",
+                "ref:m8_work_orders",
+                true
+            ],
+            "company_id": [
+                "Company Id",
+                "ref:m8_work_orders",
+                true
+            ],
+            "assigned_user_id": [
+                "Assigned User Id",
+                "ref:m5_users",
+                false
+            ],
+            "task_sequence": [
+                "Task Sequence",
+                "integer",
+                true
+            ],
+            "task_name": [
+                "Task Name",
+                "text",
+                true
+            ],
+            "instructions": [
+                "Instructions",
+                "text",
+                false
+            ],
+            "estimated_minutes": [
+                "Estimated Minutes",
+                "integer",
+                false
+            ]
+        },
+        "columns": {
+            "work_order_id": "Work Order Id",
+            "company_id": "Company Id",
+            "assigned_user_id": "Assigned User Id",
+            "task_sequence": "Task Sequence",
+            "task_name": "Task Name",
+            "status": "Status",
+            "estimated_minutes": "Estimated Minutes"
+        },
+        "search": [
+            "task_name"
+        ],
+        "order": "id DESC",
+        "tenantBranchParent": [
+            "tbl_16_m8_work_orders",
+            "work_order_id"
+        ]
+    },
+    "m8_work_order_parts": {
+        "table": "rel_16_m8_work_order_parts",
+        "title": "M8 Work Order Parts",
+        "fields": {
+            "work_order_id": [
+                "Work Order Id",
+                "ref:m8_work_orders",
+                true
+            ],
+            "company_id": [
+                "Company Id",
+                "ref:m8_work_orders",
+                true
+            ],
+            "product_id": [
+                "Product Id",
+                "ref:m4_products",
+                true
+            ],
+            "inventory_movement_id": [
+                "Inventory Movement Id",
+                "ref:m4_inventory_movements",
+                false
+            ],
+            "quantity": [
+                "Quantity",
+                "decimal",
+                true
+            ],
+            "unit_cost_minor": [
+                "Unit Cost Minor",
+                "integer",
+                false
+            ],
+            "notes": [
+                "Notes",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "work_order_id": "Work Order Id",
+            "company_id": "Company Id",
+            "product_id": "Product Id",
+            "inventory_movement_id": "Inventory Movement Id",
+            "quantity": "Quantity",
+            "unit_cost_minor": "Unit Cost Minor"
+        },
+        "search": [],
+        "order": "id DESC",
+        "readOnly": true,
+        "tenantBranchParent": [
+            "tbl_16_m8_work_orders",
+            "work_order_id"
+        ]
+    }
+}

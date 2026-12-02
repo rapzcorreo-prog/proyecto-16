@@ -1,0 +1,9 @@
+/var/data/*
+/var/log/*
+!/var/data/.gitkeep
+!/var/log/.gitkeep
+/var/private/*
+!/var/private/.gitkeep
+/var/data/backups/*
+/tmp/
+/vendor/

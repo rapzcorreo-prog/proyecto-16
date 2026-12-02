@@ -1,0 +1,395 @@
+{
+    "m15_workflow_definitions": {
+        "table": "tbl_16_m15_workflow_definitions",
+        "title": "Definiciones",
+        "fields": {
+            "company_id": [
+                "Empresa",
+                "ref:m1_companies",
+                true
+            ],
+            "workflow_code": [
+                "Código del flujo",
+                "text",
+                true
+            ],
+            "workflow_name": [
+                "Nombre del flujo",
+                "text",
+                true
+            ],
+            "description": [
+                "Descripción",
+                "text",
+                false
+            ],
+            "status": [
+                "Estado",
+                "enum:DRAFT|ACTIVE|INACTIVE",
+                false,
+                "DRAFT"
+            ],
+            "created_by_user_id": [
+                "Usuario creador",
+                "ref:m5_users",
+                true
+            ]
+        },
+        "columns": {
+            "workflow_name": "Flujo",
+            "description": "Descripción",
+            "status": "Estado"
+        },
+        "hiddenFields": [
+            "company_id",
+            "workflow_code",
+            "created_by_user_id"
+        ],
+        "hiddenDetailFields": [
+            "company_id",
+            "workflow_code",
+            "created_by_user_id"
+        ],
+        "hideIdColumn": true,
+        "createLabel": "Crear flujo",
+        "search": [
+            "workflow_name",
+            "description"
+        ],
+        "order": "id DESC"
+    },
+    "m15_workflow_versions": {
+        "table": "tbl_16_m15_workflow_versions",
+        "title": "Versiones",
+        "fields": {
+            "company_id": [
+                "Empresa",
+                "ref:m15_workflow_definitions",
+                true
+            ],
+            "workflow_definition_id": [
+                "Definición del flujo",
+                "ref:m15_workflow_definitions",
+                true
+            ],
+            "version_number": [
+                "Número de versión",
+                "integer",
+                true
+            ],
+            "definition_json": [
+                "Definición técnica",
+                "json",
+                true
+            ],
+            "created_by_user_id": [
+                "Usuario creador",
+                "ref:m5_users",
+                true
+            ]
+        },
+        "columns": {
+            "workflow_name": "Flujo",
+            "version_number": "Versión",
+            "status": "Estado",
+            "published_at": "Publicada el"
+        },
+        "hiddenFields": [
+            "company_id",
+            "workflow_definition_id",
+            "version_number",
+            "definition_json",
+            "created_by_user_id"
+        ],
+        "hiddenDetailFields": [
+            "company_id",
+            "workflow_definition_id",
+            "definition_json",
+            "created_by_user_id"
+        ],
+        "hideIdColumn": true,
+        "readOnly": true,
+        "search": [
+            "version_number"
+        ],
+        "order": "id DESC"
+    },
+    "m15_workflow_steps": {
+        "table": "tbl_16_m15_workflow_steps",
+        "title": "Pasos",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m15_workflow_versions",
+                true
+            ],
+            "workflow_version_id": [
+                "Workflow Version Id",
+                "ref:m15_workflow_versions",
+                true
+            ],
+            "step_code": [
+                "Step Code",
+                "text",
+                true
+            ],
+            "step_name": [
+                "Step Name",
+                "text",
+                true
+            ],
+            "step_order": [
+                "Step Order",
+                "integer",
+                true
+            ],
+            "step_type": [
+                "Step Type",
+                "enum:TASK|APPROVAL|CONDITION|NOTIFICATION|END",
+                true
+            ],
+            "configuration_json": [
+                "Configuration Json",
+                "json",
+                false
+            ]
+        },
+        "columns": {
+            "workflow_name": "Flujo",
+            "version_number": "Versión",
+            "step_name": "Paso",
+            "step_order": "Orden",
+            "step_type": "Tipo"
+        },
+        "hiddenFields": [
+            "company_id",
+            "workflow_version_id",
+            "step_code",
+            "step_order",
+            "step_type",
+            "configuration_json"
+        ],
+        "hiddenDetailFields": [
+            "company_id",
+            "workflow_version_id",
+            "step_code",
+            "configuration_json"
+        ],
+        "hideIdColumn": true,
+        "readOnly": true,
+        "search": [
+            "step_name"
+        ],
+        "order": "id DESC"
+    },
+    "m15_workflow_instances": {
+        "table": "tbl_16_m15_workflow_instances",
+        "title": "M15 Workflow Instances",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m15_workflow_versions",
+                true
+            ],
+            "workflow_version_id": [
+                "Workflow Version Id",
+                "ref:m15_workflow_versions",
+                true
+            ],
+            "started_by_user_id": [
+                "Started By User Id",
+                "ref:m5_users",
+                false
+            ],
+            "module_code": [
+                "Module Code",
+                "ref:m1_module_registry",
+                false
+            ],
+            "source_entity_id": [
+                "Source Entity Id",
+                "integer",
+                false
+            ],
+            "status": [
+                "Status",
+                "enum:RUNNING|COMPLETED|REJECTED|CANCELLED|FAILED",
+                false,
+                "RUNNING"
+            ],
+            "context_json": [
+                "Context Json",
+                "json",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "workflow_version_id": "Workflow Version Id",
+            "started_by_user_id": "Started By User Id",
+            "module_code": "Module Code",
+            "source_entity_id": "Source Entity Id",
+            "status": "Status"
+        },
+        "search": [
+            "module_code"
+        ],
+        "order": "id DESC",
+        "readOnly": true
+    },
+    "m15_workflow_instance_steps": {
+        "table": "tbl_16_m15_workflow_instance_steps",
+        "title": "M15 Workflow Instance Steps",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m15_workflow_instances",
+                true
+            ],
+            "workflow_instance_id": [
+                "Workflow Instance Id",
+                "ref:m15_workflow_instances",
+                true
+            ],
+            "workflow_version_id": [
+                "Workflow Version Id",
+                "ref:m15_workflow_instances",
+                true
+            ],
+            "workflow_step_id": [
+                "Workflow Step Id",
+                "ref:m15_workflow_steps",
+                true
+            ],
+            "status": [
+                "Status",
+                "enum:PENDING|IN_PROGRESS|APPROVED|REJECTED|COMPLETED|SKIPPED|FAILED",
+                false,
+                "PENDING"
+            ],
+            "entered_at": [
+                "Entered At",
+                "datetime",
+                false
+            ],
+            "result_json": [
+                "Result Json",
+                "json",
+                false
+            ],
+            "attempt_count": [
+                "Attempt Count",
+                "integer",
+                false,
+                "0"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "workflow_instance_id": "Workflow Instance Id",
+            "workflow_version_id": "Workflow Version Id",
+            "workflow_step_id": "Workflow Step Id",
+            "status": "Status",
+            "entered_at": "Entered At",
+            "attempt_count": "Attempt Count"
+        },
+        "search": [],
+        "order": "id DESC",
+        "readOnly": true
+    },
+    "m15_workflow_approvals": {
+        "table": "tbl_16_m15_workflow_approvals",
+        "title": "M15 Workflow Approvals",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m15_workflow_instance_steps",
+                true
+            ],
+            "workflow_instance_step_id": [
+                "Workflow Instance Step Id",
+                "ref:m15_workflow_instance_steps",
+                true
+            ],
+            "approver_user_id": [
+                "Approver User Id",
+                "ref:m5_users",
+                true
+            ],
+            "decision": [
+                "Decision",
+                "enum:PENDING|APPROVED|REJECTED|ABSTAINED",
+                false,
+                "PENDING"
+            ],
+            "comment": [
+                "Comment",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "workflow_instance_step_id": "Workflow Instance Step Id",
+            "approver_user_id": "Approver User Id",
+            "decision": "Decision",
+            "comment": "Comment"
+        },
+        "search": [],
+        "order": "id DESC",
+        "readOnly": true
+    },
+    "m15_workflow_events": {
+        "table": "tbl_16_m15_workflow_events",
+        "title": "M15 Workflow Events",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m15_workflow_instances",
+                true
+            ],
+            "workflow_instance_id": [
+                "Workflow Instance Id",
+                "ref:m15_workflow_instances",
+                true
+            ],
+            "workflow_instance_step_id": [
+                "Workflow Instance Step Id",
+                "ref:m15_workflow_instance_steps",
+                false
+            ],
+            "actor_user_id": [
+                "Actor User Id",
+                "ref:m5_users",
+                false
+            ],
+            "event_type": [
+                "Event Type",
+                "text",
+                true
+            ],
+            "event_at": [
+                "Event At",
+                "datetime",
+                false,
+                "CURRENT_TIMESTAMP"
+            ],
+            "event_payload_json": [
+                "Event Payload Json",
+                "json",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "workflow_instance_id": "Workflow Instance Id",
+            "workflow_instance_step_id": "Workflow Instance Step Id",
+            "actor_user_id": "Actor User Id",
+            "event_type": "Event Type",
+            "event_at": "Event At"
+        },
+        "search": [],
+        "order": "id DESC",
+        "readOnly": true
+    }
+}

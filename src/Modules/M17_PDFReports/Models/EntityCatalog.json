@@ -1,0 +1,162 @@
+{
+    "m17_pdf_artifacts": {
+        "table": "tbl_16_m17_pdf_artifacts",
+        "title": "Reportes PDF · Pdf Artifacts",
+        "fields": {},
+        "columns": {
+            "company_id": "Company Id",
+            "pdf_log_id": "Pdf Log Id",
+            "storage_uri": "Storage Uri",
+            "file_name": "File Name",
+            "mime_type": "Mime Type",
+            "file_size_bytes": "File Size Bytes",
+            "checksum_sha256": "Checksum Sha256",
+            "created_at": "Created At",
+            "expires_at": "Expires At"
+        },
+        "search": [],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "readOnly": true,
+        "includeGlobal": true
+    },
+    "m17_pdf_log": {
+        "table": "tbl_16_m17_pdf_log",
+        "title": "Reportes PDF · Pdf Log",
+        "fields": {},
+        "columns": {
+            "company_id": "Company Id",
+            "report_definition_id": "Report Definition Id",
+            "branch_id": "Branch Id",
+            "requested_by_user_id": "Requested By User Id",
+            "status": "Status",
+            "requested_at": "Requested At",
+            "started_at": "Started At",
+            "completed_at": "Completed At",
+            "error_code": "Error Code",
+            "parameters_json": "Parameters Json",
+            "created_at": "Created At"
+        },
+        "search": [
+            "status",
+            "parameters_json"
+        ],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "filters": {
+            "status": [
+                "ACTIVE",
+                "INACTIVE",
+                "DRAFT",
+                "PENDING",
+                "SENT",
+                "ACCEPTED_SIMULATED",
+                "REJECTED_SIMULATED",
+                "CANCELLED",
+                "QUEUED",
+                "RUNNING",
+                "COMPLETED",
+                "FAILED",
+                "SIMULATED",
+                "REVOKED",
+                "EXPIRED"
+            ]
+        },
+        "readOnly": true,
+        "includeGlobal": true
+    },
+    "m17_report_definitions": {
+        "table": "tbl_16_m17_report_definitions",
+        "title": "Reportes PDF · Report Definitions",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                false
+            ],
+            "module_code": [
+                "Module Code",
+                "text",
+                false
+            ],
+            "report_code": [
+                "Report Code",
+                "text",
+                true
+            ],
+            "report_name": [
+                "Report Name",
+                "text",
+                true
+            ],
+            "description": [
+                "Description",
+                "text",
+                false
+            ],
+            "definition_version": [
+                "Definition Version",
+                "integer",
+                false
+            ],
+            "definition_json": [
+                "Definition Json",
+                "json",
+                true
+            ],
+            "status": [
+                "Status",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "module_code": "Module Code",
+            "report_code": "Report Code",
+            "report_name": "Report Name",
+            "description": "Description",
+            "definition_version": "Definition Version",
+            "definition_json": "Definition Json",
+            "status": "Status",
+            "created_at": "Created At",
+            "updated_at": "Updated At"
+        },
+        "search": [
+            "module_code",
+            "report_code",
+            "report_name",
+            "description",
+            "definition_json",
+            "status"
+        ],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "filters": {
+            "status": [
+                "ACTIVE",
+                "INACTIVE",
+                "DRAFT",
+                "PENDING",
+                "SENT",
+                "ACCEPTED_SIMULATED",
+                "REJECTED_SIMULATED",
+                "CANCELLED",
+                "QUEUED",
+                "RUNNING",
+                "COMPLETED",
+                "FAILED",
+                "SIMULATED",
+                "REVOKED",
+                "EXPIRED"
+            ]
+        },
+        "includeGlobal": true
+    }
+}

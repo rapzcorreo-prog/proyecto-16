@@ -1,0 +1,336 @@
+{
+    "m20_analytics_export_jobs": {
+        "table": "tbl_16_m20_analytics_export_jobs",
+        "title": "Analítica · Analytics Export Jobs",
+        "fields": {},
+        "columns": {
+            "company_id": "Company Id",
+            "requested_by_user_id": "Requested By User Id",
+            "dashboard_id": "Dashboard Id",
+            "report_definition_id": "Report Definition Id",
+            "export_format": "Export Format",
+            "status": "Status",
+            "requested_at": "Requested At",
+            "completed_at": "Completed At",
+            "artifact_uri": "Artifact Uri",
+            "created_at": "Created At"
+        },
+        "search": [
+            "export_format",
+            "status"
+        ],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "filters": {
+            "status": [
+                "ACTIVE",
+                "INACTIVE",
+                "DRAFT",
+                "PENDING",
+                "SENT",
+                "ACCEPTED_SIMULATED",
+                "REJECTED_SIMULATED",
+                "CANCELLED",
+                "QUEUED",
+                "RUNNING",
+                "COMPLETED",
+                "FAILED",
+                "SIMULATED",
+                "REVOKED",
+                "EXPIRED"
+            ]
+        },
+        "readOnly": true,
+        "includeGlobal": true
+    },
+    "m20_dashboard_definitions": {
+        "table": "tbl_16_m20_dashboard_definitions",
+        "title": "Analítica · Dashboard Definitions",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                false
+            ],
+            "dashboard_code": [
+                "Dashboard Code",
+                "text",
+                true
+            ],
+            "dashboard_name": [
+                "Dashboard Name",
+                "text",
+                true
+            ],
+            "visibility": [
+                "Visibility",
+                "text",
+                false
+            ],
+            "configuration_json": [
+                "Configuration Json",
+                "json",
+                false
+            ],
+            "status": [
+                "Status",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "dashboard_code": "Dashboard Code",
+            "dashboard_name": "Dashboard Name",
+            "owner_user_id": "Owner User Id",
+            "visibility": "Visibility",
+            "configuration_json": "Configuration Json",
+            "status": "Status",
+            "created_at": "Created At",
+            "updated_at": "Updated At"
+        },
+        "search": [
+            "dashboard_code",
+            "dashboard_name",
+            "visibility",
+            "configuration_json",
+            "status"
+        ],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "filters": {
+            "status": [
+                "ACTIVE",
+                "INACTIVE",
+                "DRAFT",
+                "PENDING",
+                "SENT",
+                "ACCEPTED_SIMULATED",
+                "REJECTED_SIMULATED",
+                "CANCELLED",
+                "QUEUED",
+                "RUNNING",
+                "COMPLETED",
+                "FAILED",
+                "SIMULATED",
+                "REVOKED",
+                "EXPIRED"
+            ]
+        },
+        "includeGlobal": true
+    },
+    "m20_dashboard_widgets": {
+        "table": "tbl_16_m20_dashboard_widgets",
+        "title": "Analítica · Dashboard Widgets",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                false
+            ],
+            "dashboard_id": [
+                "Dashboard Id",
+                "ref:m20_dashboard_definitions",
+                true
+            ],
+            "kpi_definition_id": [
+                "Kpi Definition Id",
+                "ref:m20_kpi_definitions",
+                false
+            ],
+            "widget_code": [
+                "Widget Code",
+                "text",
+                true
+            ],
+            "widget_type": [
+                "Widget Type",
+                "text",
+                true
+            ],
+            "position_x": [
+                "Position X",
+                "integer",
+                false
+            ],
+            "position_y": [
+                "Position Y",
+                "integer",
+                false
+            ],
+            "width": [
+                "Width",
+                "integer",
+                false
+            ],
+            "height": [
+                "Height",
+                "integer",
+                false
+            ],
+            "configuration_json": [
+                "Configuration Json",
+                "json",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "dashboard_id": "Dashboard Id",
+            "kpi_definition_id": "Kpi Definition Id",
+            "widget_code": "Widget Code",
+            "widget_type": "Widget Type",
+            "position_x": "Position X",
+            "position_y": "Position Y",
+            "width": "Width",
+            "height": "Height",
+            "configuration_json": "Configuration Json",
+            "created_at": "Created At",
+            "updated_at": "Updated At"
+        },
+        "search": [
+            "widget_code",
+            "widget_type",
+            "configuration_json"
+        ],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "includeGlobal": true
+    },
+    "m20_kpi_definitions": {
+        "table": "tbl_16_m20_kpi_definitions",
+        "title": "Analítica · Kpi Definitions",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                false
+            ],
+            "source_module_code": [
+                "Source Module Code",
+                "text",
+                true
+            ],
+            "kpi_code": [
+                "Kpi Code",
+                "text",
+                true
+            ],
+            "kpi_name": [
+                "Kpi Name",
+                "text",
+                true
+            ],
+            "description": [
+                "Description",
+                "text",
+                false
+            ],
+            "unit_code": [
+                "Unit Code",
+                "text",
+                true
+            ],
+            "periodicity_code": [
+                "Periodicity Code",
+                "text",
+                true
+            ],
+            "formula_version": [
+                "Formula Version",
+                "integer",
+                false
+            ],
+            "formula_spec": [
+                "Formula Spec",
+                "json",
+                true
+            ],
+            "status": [
+                "Status",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "source_module_code": "Source Module Code",
+            "kpi_code": "Kpi Code",
+            "kpi_name": "Kpi Name",
+            "description": "Description",
+            "unit_code": "Unit Code",
+            "periodicity_code": "Periodicity Code",
+            "formula_version": "Formula Version",
+            "formula_spec": "Formula Spec",
+            "status": "Status",
+            "created_by_user_id": "Created By User Id",
+            "created_at": "Created At",
+            "updated_at": "Updated At"
+        },
+        "search": [
+            "source_module_code",
+            "kpi_code",
+            "kpi_name",
+            "description",
+            "unit_code",
+            "periodicity_code",
+            "formula_spec",
+            "status"
+        ],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "filters": {
+            "status": [
+                "ACTIVE",
+                "INACTIVE",
+                "DRAFT",
+                "PENDING",
+                "SENT",
+                "ACCEPTED_SIMULATED",
+                "REJECTED_SIMULATED",
+                "CANCELLED",
+                "QUEUED",
+                "RUNNING",
+                "COMPLETED",
+                "FAILED",
+                "SIMULATED",
+                "REVOKED",
+                "EXPIRED"
+            ]
+        },
+        "includeGlobal": true
+    },
+    "m20_kpi_values": {
+        "table": "tbl_16_m20_kpi_values",
+        "title": "Analítica · Kpi Values",
+        "fields": {},
+        "columns": {
+            "company_id": "Company Id",
+            "kpi_definition_id": "Kpi Definition Id",
+            "definition_version": "Definition Version",
+            "branch_id": "Branch Id",
+            "period_start": "Period Start",
+            "period_end": "Period End",
+            "dimension_key": "Dimension Key",
+            "value_numeric": "Value Numeric",
+            "value_text": "Value Text",
+            "calculated_at": "Calculated At",
+            "source_watermark": "Source Watermark",
+            "created_at": "Created At"
+        },
+        "search": [],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "readOnly": true
+    }
+}

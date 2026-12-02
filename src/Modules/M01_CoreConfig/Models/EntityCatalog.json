@@ -1,0 +1,369 @@
+﻿{
+    "companies":  {
+                      "table":  "tbl_16_m1_companies",
+                      "title":  "Empresas",
+                      "fields":  {
+                                     "company_code":  [
+                                                          "Código",
+                                                          "text",
+                                                          true
+                                                      ],
+                                     "legal_name":  [
+                                                        "Razón social",
+                                                        "text",
+                                                        true
+                                                    ],
+                                     "trade_name":  [
+                                                        "Nombre comercial",
+                                                        "text",
+                                                        false
+                                                    ],
+                                     "tax_identifier":  [
+                                                            "Identificador fiscal",
+                                                            "text",
+                                                            false
+                                                        ],
+                                     "country_code":  [
+                                                          "País (ISO-2)",
+                                                          "text",
+                                                          false
+                                                      ],
+                                     "default_currency_code":  [
+                                                                   "Moneda (ISO-3)",
+                                                                   "text",
+                                                                   false
+                                                               ],
+                                     "default_timezone":  [
+                                                              "Zona horaria",
+                                                              "text",
+                                                              true,
+                                                              "UTC"
+                                                          ],
+                                     "status":  [
+                                                    "Estado",
+                                                    "enum:ACTIVE|INACTIVE",
+                                                    true,
+                                                    "ACTIVE"
+                                                ]
+                                 },
+                      "columns":  {
+                                      "company_code":  "Código",
+                                      "legal_name":  "Razón social",
+                                      "trade_name":  "Nombre comercial",
+                                      "status":  "Estado"
+                                  },
+                      "search":  [
+                                     "company_code",
+                                     "legal_name",
+                                     "trade_name",
+                                     "tax_identifier"
+                                 ],
+                      "filters":  {
+                                      "status":  [
+                                                     "ACTIVE",
+                                                     "INACTIVE"
+                                                 ]
+                                  },
+                      "archive":  [
+                                      "status",
+                                      "INACTIVE"
+                                  ]
+                  },
+    "branches":  {
+                     "table":  "tbl_16_m1_branches",
+                     "title":  "Sucursales",
+                     "fields":  {
+                                    "company_id":  [
+                                                       "Empresa",
+                                                       "ref:companies",
+                                                       true
+                                                   ],
+                                    "branch_code":  [
+                                                        "Código",
+                                                        "text",
+                                                        true
+                                                    ],
+                                    "branch_name":  [
+                                                        "Nombre",
+                                                        "text",
+                                                        true
+                                                    ],
+                                    "branch_type":  [
+                                                        "Tipo",
+                                                        "enum:HEAD_OFFICE|STORE|WAREHOUSE|DISTRIBUTION_CENTER|OTHER",
+                                                        true,
+                                                        "STORE"
+                                                    ],
+                                    "address_line":  [
+                                                         "Dirección",
+                                                         "text",
+                                                         false
+                                                     ],
+                                    "district":  [
+                                                     "Distrito",
+                                                     "text",
+                                                     false
+                                                 ],
+                                    "city":  [
+                                                 "Ciudad",
+                                                 "text",
+                                                 false
+                                             ],
+                                    "region":  [
+                                                   "Región",
+                                                   "text",
+                                                   false
+                                               ],
+                                    "postal_code":  [
+                                                        "Código postal",
+                                                        "text",
+                                                        false
+                                                    ],
+                                    "country_code":  [
+                                                         "País (ISO-2)",
+                                                         "text",
+                                                         false
+                                                     ],
+                                    "phone":  [
+                                                  "Teléfono",
+                                                  "text",
+                                                  false
+                                              ],
+                                    "email":  [
+                                                  "Correo",
+                                                  "email",
+                                                  false
+                                              ],
+                                    "timezone":  [
+                                                     "Zona horaria",
+                                                     "text",
+                                                     true,
+                                                     "UTC"
+                                                 ],
+                                    "status":  [
+                                                   "Estado",
+                                                   "enum:ACTIVE|INACTIVE",
+                                                   true,
+                                                   "ACTIVE"
+                                               ]
+                                },
+                     "columns":  {
+                                     "branch_code":  "Código",
+                                     "branch_name":  "Sucursal",
+                                     "company_id":  "Empresa",
+                                     "branch_type":  "Tipo",
+                                     "status":  "Estado"
+                                 },
+                     "search":  [
+                                    "branch_code",
+                                    "branch_name",
+                                    "city"
+                                ],
+                     "parentFilter":  "company_id",
+                     "filters":  {
+                                     "status":  [
+                                                    "ACTIVE",
+                                                    "INACTIVE"
+                                                ]
+                                 },
+                     "archive":  [
+                                     "status",
+                                     "INACTIVE"
+                                 ]
+                 },
+    "settings":  {
+                     "table":  "tbl_16_m1_settings",
+                     "title":  "Parámetros",
+                     "fields":  {
+                                    "company_id":  [
+                                                       "Empresa (vacío = global)",
+                                                       "ref:companies",
+                                                       false
+                                                   ],
+                                    "branch_id":  [
+                                                      "Sucursal (opcional)",
+                                                      "ref:branches",
+                                                      false
+                                                  ],
+                                    "parameter_key":  [
+                                                          "Clave",
+                                                          "text",
+                                                          true
+                                                      ],
+                                    "value_type":  [
+                                                       "Tipo",
+                                                       "enum:STRING|INTEGER|DECIMAL|BOOLEAN|JSON",
+                                                       true,
+                                                       "STRING"
+                                                   ],
+                                    "value_text":  [
+                                                       "Valor",
+                                                       "text",
+                                                       true
+                                                   ],
+                                    "description":  [
+                                                        "Descripción",
+                                                        "text",
+                                                        false
+                                                    ],
+                                    "is_secret":  [
+                                                      "Es secreto",
+                                                      "bool",
+                                                      true,
+                                                      "0"
+                                                  ],
+                                    "version":  [
+                                                    "Versión",
+                                                    "integer",
+                                                    true,
+                                                    "1"
+                                                ],
+                                    "is_active":  [
+                                                      "Activo",
+                                                      "bool",
+                                                      true,
+                                                      "1"
+                                                  ]
+                                },
+                     "columns":  {
+                                     "parameter_key":  "Clave",
+                                     "description":  "Descripción",
+                                     "value_type":  "Tipo",
+                                     "value_text":  "Valor actual",
+                                     "company_scope":  "Ámbito empresa",
+                                     "branch_scope":  "Ámbito sucursal",
+                                     "is_active":  "Activo"
+                                 },
+                     "search":  [
+                                    "parameter_key",
+                                    "description"
+                                ],
+                     "parentFilter":  "company_id",
+                     "referenceFilters":  {
+                                              "company_id":  [
+                                                                 "companies",
+                                                                 "Empresa"
+                                                             ],
+                                              "branch_id":  [
+                                                                "branches",
+                                                                "Sucursal"
+                                                            ]
+                                          },
+                     "filters":  {
+                                     "is_active":  [
+                                                       "0",
+                                                       "1"
+                                                   ]
+                                 },
+                     "archive":  [
+                                     "is_active",
+                                     0
+                                 ]
+                 },
+    "document_sequences":  {
+                               "table":  "tbl_16_m1_document_sequences",
+                               "title":  "Secuencias documentales",
+                               "fields":  {
+                                              "company_id":  [
+                                                                 "Empresa",
+                                                                 "ref:companies",
+                                                                 true
+                                                             ],
+                                              "branch_id":  [
+                                                                "Sucursal (opcional)",
+                                                                "ref:branches",
+                                                                false
+                                                            ],
+                                              "document_type":  [
+                                                                    "Tipo documental",
+                                                                    "text",
+                                                                    true
+                                                                ],
+                                              "series":  [
+                                                             "Serie",
+                                                             "text",
+                                                             true
+                                                         ],
+                                              "next_number":  [
+                                                                  "Siguiente número (no se consume al consultar)",
+                                                                  "integer",
+                                                                  true,
+                                                                  "1"
+                                                              ],
+                                              "number_width":  [
+                                                                   "Ancho del número",
+                                                                   "integer",
+                                                                   true,
+                                                                   "8"
+                                                               ],
+                                              "reset_period":  [
+                                                                   "Reinicio",
+                                                                   "enum:NEVER|YEARLY|MONTHLY",
+                                                                   true,
+                                                                   "NEVER"
+                                                               ],
+                                              "last_reset_key":  [
+                                                                     "Última clave de reinicio",
+                                                                     "text",
+                                                                     false
+                                                                 ],
+                                              "is_active":  [
+                                                                "Activa",
+                                                                "bool",
+                                                                true,
+                                                                "1"
+                                                            ]
+                                          },
+                               "columns":  {
+                                               "document_type":  "Tipo",
+                                               "series":  "Serie",
+                                               "company_id":  "Empresa",
+                                               "branch_id":  "Sucursal",
+                                               "next_number":  "Siguiente número",
+                                               "is_active":  "Activa"
+                                           },
+                               "search":  [
+                                              "document_type",
+                                              "series"
+                                          ],
+                               "filters":  {
+                                               "is_active":  [
+                                                                 "0",
+                                                                 "1"
+                                                             ]
+                                           },
+                               "archive":  [
+                                               "is_active",
+                                               0
+                                           ]
+                           },
+    "module_registry":  {
+                            "table":  "tbl_16_m1_module_registry",
+                            "title":  "Registro de módulos",
+                            "readOnly":  true,
+                            "fields":  [
+
+                                       ],
+                            "columns":  {
+                                            "module_code":  "Código",
+                                            "module_name":  "Módulo",
+                                            "implementation_status":  "Implementación",
+                                            "is_enabled":  "Habilitado"
+                                        },
+                            "search":  [
+                                           "module_code",
+                                           "module_name",
+                                           "description"
+                                       ],
+                            "filters":  {
+                                            "implementation_status":  [
+                                                                          "PLANNED",
+                                                                          "IN_PROGRESS",
+                                                                          "AVAILABLE",
+                                                                          "BLOCKED",
+                                                                          "DISABLED"
+                                                                      ]
+                                        },
+                            "order":  "module_code ASC"
+                        }
+}

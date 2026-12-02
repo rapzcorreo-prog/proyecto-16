@@ -1,0 +1,591 @@
+{
+    "m11_suppliers": {
+        "table": "tbl_16_m11_suppliers",
+        "title": "M11 Suppliers",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "supplier_code": [
+                "Supplier Code",
+                "text",
+                true
+            ],
+            "supplier_name": [
+                "Supplier Name",
+                "text",
+                true
+            ],
+            "tax_id": [
+                "Tax Id",
+                "text",
+                false
+            ],
+            "email": [
+                "Email",
+                "email",
+                false
+            ],
+            "phone": [
+                "Phone",
+                "text",
+                false
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|INACTIVE|BLOCKED",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "supplier_code": "Supplier Code",
+            "supplier_name": "Supplier Name",
+            "tax_id": "Tax Id",
+            "email": "Email",
+            "phone": "Phone",
+            "status": "Status"
+        },
+        "search": [
+            "supplier_code",
+            "supplier_name",
+            "email"
+        ],
+        "order": "id DESC"
+    },
+    "m11_supplier_contacts": {
+        "table": "tbl_16_m11_supplier_contacts",
+        "title": "M11 Supplier Contacts",
+        "fields": {
+            "supplier_id": [
+                "Supplier Id",
+                "ref:m11_suppliers",
+                true
+            ],
+            "company_id": [
+                "Company Id",
+                "ref:m11_suppliers",
+                true
+            ],
+            "contact_name": [
+                "Contact Name",
+                "text",
+                true
+            ],
+            "position_title": [
+                "Position Title",
+                "text",
+                false
+            ],
+            "email": [
+                "Email",
+                "email",
+                false
+            ],
+            "phone": [
+                "Phone",
+                "text",
+                false
+            ],
+            "is_primary": [
+                "Is Primary",
+                "text",
+                false,
+                "0"
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|INACTIVE",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "supplier_id": "Supplier Id",
+            "company_id": "Company Id",
+            "contact_name": "Contact Name",
+            "position_title": "Position Title",
+            "email": "Email",
+            "phone": "Phone",
+            "is_primary": "Is Primary",
+            "status": "Status"
+        },
+        "search": [
+            "contact_name",
+            "position_title",
+            "email"
+        ],
+        "order": "id DESC"
+    },
+    "m11_supplier_products": {
+        "table": "rel_16_m11_supplier_products",
+        "title": "M11 Supplier Products",
+        "fields": {
+            "supplier_id": [
+                "Supplier Id",
+                "ref:m11_suppliers",
+                true
+            ],
+            "product_id": [
+                "Product Id",
+                "ref:m4_products",
+                true
+            ],
+            "company_id": [
+                "Company Id",
+                "ref:m11_suppliers",
+                true
+            ],
+            "supplier_sku": [
+                "Supplier Sku",
+                "text",
+                false
+            ],
+            "lead_time_days": [
+                "Lead Time Days",
+                "integer",
+                false
+            ],
+            "min_order_quantity": [
+                "Min Order Quantity",
+                "decimal",
+                false,
+                "0"
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|INACTIVE",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "supplier_id": "Supplier Id",
+            "product_id": "Product Id",
+            "company_id": "Company Id",
+            "supplier_sku": "Supplier Sku",
+            "lead_time_days": "Lead Time Days",
+            "min_order_quantity": "Min Order Quantity",
+            "status": "Status"
+        },
+        "search": [],
+        "order": "id DESC"
+    },
+    "m11_purchase_requests": {
+        "table": "tbl_16_m11_purchase_requests",
+        "title": "M11 Purchase Requests",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                true
+            ],
+            "request_number": [
+                "Request Number",
+                "text",
+                true
+            ],
+            "requested_by_user_id": [
+                "Requested By User Id",
+                "ref:m5_users",
+                false
+            ],
+            "needed_by_date": [
+                "Needed By Date",
+                "datetime",
+                false
+            ],
+            "notes": [
+                "Notes",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "branch_id": "Branch Id",
+            "request_number": "Request Number",
+            "requested_by_user_id": "Requested By User Id",
+            "status": "Status",
+            "needed_by_date": "Needed By Date"
+        },
+        "search": [
+            "request_number"
+        ],
+        "order": "id DESC"
+    },
+    "m11_purchase_request_lines": {
+        "table": "tbl_16_m11_purchase_request_lines",
+        "title": "M11 Purchase Request Lines",
+        "fields": {
+            "purchase_request_id": [
+                "Purchase Request Id",
+                "ref:m11_purchase_requests",
+                true
+            ],
+            "company_id": [
+                "Company Id",
+                "ref:m11_purchase_requests",
+                true
+            ],
+            "line_number": [
+                "Line Number",
+                "integer",
+                true
+            ],
+            "product_id": [
+                "Product Id",
+                "ref:m4_products",
+                true
+            ],
+            "unit_id": [
+                "Unit Id",
+                "ref:m4_units_of_measure",
+                true
+            ],
+            "quantity": [
+                "Quantity",
+                "decimal",
+                true
+            ],
+            "requested_unit_price_minor": [
+                "Requested Unit Price Minor",
+                "integer",
+                false
+            ],
+            "notes": [
+                "Notes",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "purchase_request_id": "Purchase Request Id",
+            "company_id": "Company Id",
+            "line_number": "Line Number",
+            "product_id": "Product Id",
+            "unit_id": "Unit Id",
+            "quantity": "Quantity",
+            "requested_unit_price_minor": "Requested Unit Price Minor"
+        },
+        "search": [
+            "line_number"
+        ],
+        "order": "id DESC",
+        "tenantBranchParent": [
+            "tbl_16_m11_purchase_requests",
+            "purchase_request_id"
+        ]
+    },
+    "m11_purchase_orders": {
+        "table": "tbl_16_m11_purchase_orders",
+        "title": "M11 Purchase Orders",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                true
+            ],
+            "supplier_id": [
+                "Supplier Id",
+                "ref:m11_suppliers",
+                true
+            ],
+            "purchase_request_id": [
+                "Purchase Request Id",
+                "ref:m11_purchase_requests",
+                false
+            ],
+            "order_number": [
+                "Order Number",
+                "text",
+                true
+            ],
+            "order_date": [
+                "Order Date",
+                "datetime",
+                true
+            ],
+            "currency_code": [
+                "Currency Code",
+                "text",
+                true
+            ],
+            "created_by_user_id": [
+                "Created By User Id",
+                "ref:m5_users",
+                false
+            ],
+            "notes": [
+                "Notes",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "branch_id": "Branch Id",
+            "supplier_id": "Supplier Id",
+            "purchase_request_id": "Purchase Request Id",
+            "order_number": "Order Number",
+            "order_date": "Order Date",
+            "currency_code": "Currency Code",
+            "status": "Status",
+            "created_by_user_id": "Created By User Id"
+        },
+        "search": [
+            "order_number",
+            "currency_code"
+        ],
+        "order": "id DESC"
+    },
+    "m11_purchase_order_lines": {
+        "table": "tbl_16_m11_purchase_order_lines",
+        "title": "M11 Purchase Order Lines",
+        "fields": {
+            "purchase_order_id": [
+                "Purchase Order Id",
+                "ref:m11_purchase_orders",
+                true
+            ],
+            "company_id": [
+                "Company Id",
+                "ref:m11_purchase_orders",
+                true
+            ],
+            "line_number": [
+                "Line Number",
+                "integer",
+                true
+            ],
+            "product_id": [
+                "Product Id",
+                "ref:m4_products",
+                true
+            ],
+            "unit_id": [
+                "Unit Id",
+                "ref:m4_units_of_measure",
+                true
+            ],
+            "quantity": [
+                "Quantity",
+                "decimal",
+                true
+            ],
+            "unit_price_minor": [
+                "Unit Price Minor",
+                "integer",
+                true
+            ],
+            "notes": [
+                "Notes",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "purchase_order_id": "Purchase Order Id",
+            "company_id": "Company Id",
+            "line_number": "Line Number",
+            "product_id": "Product Id",
+            "unit_id": "Unit Id",
+            "quantity": "Quantity",
+            "unit_price_minor": "Unit Price Minor"
+        },
+        "search": [
+            "line_number"
+        ],
+        "order": "id DESC",
+        "tenantBranchParent": [
+            "tbl_16_m11_purchase_orders",
+            "purchase_order_id"
+        ]
+    },
+    "m11_goods_receipts": {
+        "table": "tbl_16_m11_goods_receipts",
+        "title": "M11 Goods Receipts",
+        "fields": {
+            "purchase_order_id": [
+                "Purchase Order Id",
+                "ref:m11_purchase_orders",
+                true
+            ],
+            "company_id": [
+                "Company Id",
+                "ref:m11_purchase_orders",
+                true
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                true
+            ],
+            "warehouse_id": [
+                "Warehouse Id",
+                "ref:m4_warehouses",
+                true
+            ],
+            "received_by_user_id": [
+                "Received By User Id",
+                "ref:m5_users",
+                false
+            ],
+            "inventory_document_id": [
+                "Inventory Document Id",
+                "ref:m4_inventory_documents",
+                false
+            ],
+            "receipt_number": [
+                "Receipt Number",
+                "text",
+                true
+            ],
+            "receipt_date": [
+                "Receipt Date",
+                "datetime",
+                true
+            ],
+            "status": [
+                "Status",
+                "enum:DRAFT|POSTED|CANCELLED",
+                false,
+                "DRAFT"
+            ],
+            "notes": [
+                "Notes",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "purchase_order_id": "Purchase Order Id",
+            "company_id": "Company Id",
+            "branch_id": "Branch Id",
+            "warehouse_id": "Warehouse Id",
+            "received_by_user_id": "Received By User Id",
+            "inventory_document_id": "Inventory Document Id",
+            "receipt_number": "Receipt Number",
+            "receipt_date": "Receipt Date",
+            "status": "Status"
+        },
+        "search": [
+            "receipt_number"
+        ],
+        "order": "id DESC"
+    },
+    "m11_goods_receipt_lines": {
+        "table": "tbl_16_m11_goods_receipt_lines",
+        "title": "M11 Goods Receipt Lines",
+        "fields": {
+            "goods_receipt_id": [
+                "Goods Receipt Id",
+                "ref:m11_goods_receipts",
+                true
+            ],
+            "purchase_order_id": [
+                "Purchase Order Id",
+                "ref:m11_goods_receipts",
+                true
+            ],
+            "purchase_order_line_id": [
+                "Purchase Order Line Id",
+                "ref:m11_purchase_order_lines",
+                true
+            ],
+            "company_id": [
+                "Company Id",
+                "ref:m4_products",
+                true
+            ],
+            "product_id": [
+                "Product Id",
+                "ref:m4_products",
+                true
+            ],
+            "lot_id": [
+                "Lot Id",
+                "ref:m4_inventory_lots",
+                false
+            ],
+            "inventory_document_id": [
+                "Inventory Document Id",
+                "ref:m4_inventory_document_lines",
+                false
+            ],
+            "inventory_document_line_id": [
+                "Inventory Document Line Id",
+                "ref:m4_inventory_document_lines",
+                false
+            ],
+            "line_number": [
+                "Line Number",
+                "integer",
+                true
+            ],
+            "received_quantity": [
+                "Received Quantity",
+                "decimal",
+                true
+            ],
+            "accepted_quantity": [
+                "Accepted Quantity",
+                "decimal",
+                false,
+                "0"
+            ],
+            "rejected_quantity": [
+                "Rejected Quantity",
+                "decimal",
+                false,
+                "0"
+            ],
+            "unit_cost_minor": [
+                "Unit Cost Minor",
+                "integer",
+                false
+            ],
+            "notes": [
+                "Notes",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "goods_receipt_id": "Goods Receipt Id",
+            "purchase_order_id": "Purchase Order Id",
+            "purchase_order_line_id": "Purchase Order Line Id",
+            "company_id": "Company Id",
+            "product_id": "Product Id",
+            "lot_id": "Lot Id",
+            "inventory_document_id": "Inventory Document Id",
+            "inventory_document_line_id": "Inventory Document Line Id",
+            "line_number": "Line Number",
+            "received_quantity": "Received Quantity",
+            "accepted_quantity": "Accepted Quantity",
+            "rejected_quantity": "Rejected Quantity",
+            "unit_cost_minor": "Unit Cost Minor"
+        },
+        "search": [
+            "line_number"
+        ],
+        "order": "id DESC",
+        "tenantBranchParent": [
+            "tbl_16_m11_goods_receipts",
+            "goods_receipt_id"
+        ]
+    }
+}

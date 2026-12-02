@@ -1,0 +1,305 @@
+{
+    "m13_iot_devices": {
+        "table": "tbl_16_m13_iot_devices",
+        "title": "M13 Iot Devices",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                false
+            ],
+            "asset_id": [
+                "Asset Id",
+                "ref:m8_assets",
+                false
+            ],
+            "device_code": [
+                "Device Code",
+                "text",
+                true
+            ],
+            "device_name": [
+                "Device Name",
+                "text",
+                false
+            ],
+            "device_type": [
+                "Device Type",
+                "text",
+                true
+            ],
+            "manufacturer": [
+                "Manufacturer",
+                "text",
+                false
+            ],
+            "model": [
+                "Model",
+                "text",
+                false
+            ],
+            "serial_number": [
+                "Serial Number",
+                "text",
+                false
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|INACTIVE|RETIRED",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "branch_id": "Branch Id",
+            "asset_id": "Asset Id",
+            "device_code": "Device Code",
+            "device_name": "Device Name",
+            "device_type": "Device Type",
+            "manufacturer": "Manufacturer",
+            "model": "Model",
+            "serial_number": "Serial Number",
+            "status": "Status"
+        },
+        "search": [
+            "device_code",
+            "device_name",
+            "serial_number"
+        ],
+        "order": "id DESC"
+    },
+    "m13_iot_sensors": {
+        "table": "tbl_16_m13_iot_sensors",
+        "title": "M13 Iot Sensors",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m13_iot_devices",
+                true
+            ],
+            "device_id": [
+                "Device Id",
+                "ref:m13_iot_devices",
+                true
+            ],
+            "unit_id": [
+                "Unit Id",
+                "ref:m4_units_of_measure",
+                false
+            ],
+            "sensor_code": [
+                "Sensor Code",
+                "text",
+                true
+            ],
+            "sensor_type": [
+                "Sensor Type",
+                "text",
+                true
+            ],
+            "measurement_code": [
+                "Measurement Code",
+                "text",
+                true
+            ],
+            "unit_symbol": [
+                "Unit Symbol",
+                "text",
+                false
+            ],
+            "precision_scale": [
+                "Precision Scale",
+                "integer",
+                false
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|INACTIVE",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "device_id": "Device Id",
+            "unit_id": "Unit Id",
+            "sensor_code": "Sensor Code",
+            "sensor_type": "Sensor Type",
+            "measurement_code": "Measurement Code",
+            "unit_symbol": "Unit Symbol",
+            "precision_scale": "Precision Scale",
+            "status": "Status"
+        },
+        "search": [
+            "sensor_code",
+            "measurement_code"
+        ],
+        "order": "id DESC"
+    },
+    "m13_device_assignments": {
+        "table": "rel_16_m13_device_assignments",
+        "title": "M13 Device Assignments",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m13_iot_devices",
+                true
+            ],
+            "device_id": [
+                "Device Id",
+                "ref:m13_iot_devices",
+                true
+            ],
+            "asset_id": [
+                "Asset Id",
+                "ref:m8_assets",
+                false
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                false
+            ],
+            "warehouse_location_id": [
+                "Warehouse Location Id",
+                "ref:m4_warehouse_locations",
+                false
+            ],
+            "valid_from": [
+                "Valid From",
+                "text",
+                false,
+                "CURRENT_TIMESTAMP"
+            ],
+            "valid_to": [
+                "Valid To",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "device_id": "Device Id",
+            "asset_id": "Asset Id",
+            "branch_id": "Branch Id",
+            "warehouse_location_id": "Warehouse Location Id",
+            "valid_from": "Valid From",
+            "valid_to": "Valid To"
+        },
+        "search": [],
+        "order": "id DESC"
+    },
+    "m13_iot_readings": {
+        "table": "tbl_16_m13_iot_readings",
+        "title": "M13 Iot Readings",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m13_iot_devices",
+                true
+            ],
+            "device_id": [
+                "Device Id",
+                "ref:m13_iot_devices",
+                true
+            ],
+            "sensor_id": [
+                "Sensor Id",
+                "ref:m13_iot_sensors",
+                true
+            ],
+            "observed_at": [
+                "Observed At",
+                "datetime",
+                true
+            ],
+            "value_text": [
+                "Value Text",
+                "text",
+                true
+            ],
+            "quality_code": [
+                "Quality Code",
+                "text",
+                false
+            ],
+            "raw_payload_hash": [
+                "Raw Payload Hash",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "device_id": "Device Id",
+            "sensor_id": "Sensor Id",
+            "observed_at": "Observed At",
+            "value_text": "Value Text",
+            "quality_code": "Quality Code"
+        },
+        "search": [
+            "quality_code"
+        ],
+        "order": "id DESC",
+        "tenantBranchParent": [
+            "tbl_16_m13_iot_devices",
+            "device_id"
+        ]
+    },
+    "m13_iot_device_events": {
+        "table": "tbl_16_m13_iot_device_events",
+        "title": "M13 Iot Device Events",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m13_iot_devices",
+                true
+            ],
+            "device_id": [
+                "Device Id",
+                "ref:m13_iot_devices",
+                true
+            ],
+            "event_type": [
+                "Event Type",
+                "text",
+                true
+            ],
+            "severity": [
+                "Severity",
+                "enum:INFO|WARNING|ERROR|CRITICAL",
+                false
+            ],
+            "message": [
+                "Message",
+                "text",
+                false
+            ],
+            "payload_json": [
+                "Payload Json",
+                "json",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "device_id": "Device Id",
+            "event_type": "Event Type",
+            "severity": "Severity",
+            "message": "Message"
+        },
+        "search": [],
+        "order": "id DESC",
+        "readOnly": true,
+        "tenantBranchParent": [
+            "tbl_16_m13_iot_devices",
+            "device_id"
+        ]
+    }
+}

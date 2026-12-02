@@ -1,0 +1,494 @@
+{
+    "m16_credit_debit_notes": {
+        "table": "tbl_16_m16_credit_debit_notes",
+        "title": "Facturación electrónica · Credit Debit Notes",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                false
+            ],
+            "original_invoice_id": [
+                "Original Invoice Id",
+                "ref:m16_electronic_invoices",
+                true
+            ],
+            "related_invoice_id": [
+                "Related Invoice Id",
+                "ref:m16_electronic_invoices",
+                false
+            ],
+            "document_type_id": [
+                "Document Type Id",
+                "ref:m16_tax_document_types",
+                true
+            ],
+            "document_sequence_id": [
+                "Document Sequence Id",
+                "ref:m1_document_sequences",
+                false
+            ],
+            "note_number": [
+                "Note Number",
+                "text",
+                true
+            ],
+            "note_kind": [
+                "Note Kind",
+                "text",
+                true
+            ],
+            "reason_code": [
+                "Reason Code",
+                "text",
+                true
+            ],
+            "reason_text": [
+                "Reason Text",
+                "text",
+                false
+            ],
+            "amount_minor": [
+                "Amount Minor",
+                "integer",
+                true
+            ],
+            "status": [
+                "Status",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "original_invoice_id": "Original Invoice Id",
+            "related_invoice_id": "Related Invoice Id",
+            "document_type_id": "Document Type Id",
+            "document_sequence_id": "Document Sequence Id",
+            "note_number": "Note Number",
+            "note_kind": "Note Kind",
+            "reason_code": "Reason Code",
+            "reason_text": "Reason Text",
+            "issued_at": "Issued At",
+            "amount_minor": "Amount Minor",
+            "status": "Status",
+            "created_at": "Created At"
+        },
+        "search": [
+            "note_number",
+            "note_kind",
+            "reason_code",
+            "reason_text",
+            "status"
+        ],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "filters": {
+            "status": [
+                "ACTIVE",
+                "INACTIVE",
+                "DRAFT",
+                "PENDING",
+                "SENT",
+                "ACCEPTED_SIMULATED",
+                "REJECTED_SIMULATED",
+                "CANCELLED",
+                "QUEUED",
+                "RUNNING",
+                "COMPLETED",
+                "FAILED",
+                "SIMULATED",
+                "REVOKED",
+                "EXPIRED"
+            ]
+        }
+    },
+    "m16_electronic_invoice_lines": {
+        "table": "tbl_16_m16_electronic_invoice_lines",
+        "title": "Facturación electrónica · Electronic Invoice Lines",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                false
+            ],
+            "invoice_id": [
+                "Invoice Id",
+                "ref:m16_electronic_invoices",
+                true
+            ],
+            "sale_id": [
+                "Sale Id",
+                "ref:m12_sales",
+                false
+            ],
+            "line_number": [
+                "Line Number",
+                "integer",
+                true
+            ],
+            "sale_line_id": [
+                "Sale Line Id",
+                "ref:m12_sale_lines",
+                false
+            ],
+            "product_id": [
+                "Product Id",
+                "ref:m4_products",
+                false
+            ],
+            "tax_rate_id": [
+                "Tax Rate Id",
+                "ref:m16_tax_rates",
+                false
+            ],
+            "description": [
+                "Description",
+                "text",
+                true
+            ],
+            "quantity": [
+                "Quantity",
+                "text",
+                true
+            ],
+            "unit_amount_minor": [
+                "Unit Amount Minor",
+                "integer",
+                true
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "invoice_id": "Invoice Id",
+            "sale_id": "Sale Id",
+            "line_number": "Line Number",
+            "sale_line_id": "Sale Line Id",
+            "product_id": "Product Id",
+            "tax_rate_id": "Tax Rate Id",
+            "description": "Description",
+            "quantity": "Quantity",
+            "unit_amount_minor": "Unit Amount Minor",
+            "tax_amount_minor": "Tax Amount Minor",
+            "line_total_minor": "Line Total Minor",
+            "created_at": "Created At"
+        },
+        "search": [
+            "description"
+        ],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ]
+    },
+    "m16_electronic_invoice_responses": {
+        "table": "tbl_16_m16_electronic_invoice_responses",
+        "title": "Facturación electrónica · Electronic Invoice Responses",
+        "fields": {},
+        "columns": {
+            "company_id": "Company Id",
+            "submission_id": "Submission Id",
+            "response_code": "Response Code",
+            "response_status": "Response Status",
+            "received_at": "Received At",
+            "message": "Message",
+            "response_hash_sha256": "Response Hash Sha256",
+            "created_at": "Created At"
+        },
+        "search": [
+            "message"
+        ],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "readOnly": true
+    },
+    "m16_electronic_invoice_submissions": {
+        "table": "tbl_16_m16_electronic_invoice_submissions",
+        "title": "Facturación electrónica · Electronic Invoice Submissions",
+        "fields": {},
+        "columns": {
+            "company_id": "Company Id",
+            "invoice_id": "Invoice Id",
+            "provider_code": "Provider Code",
+            "submission_number": "Submission Number",
+            "status": "Status",
+            "submitted_at": "Submitted At",
+            "external_reference": "External Reference",
+            "request_hash_sha256": "Request Hash Sha256",
+            "created_at": "Created At",
+            "updated_at": "Updated At"
+        },
+        "search": [
+            "provider_code",
+            "status"
+        ],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "filters": {
+            "status": [
+                "ACTIVE",
+                "INACTIVE",
+                "DRAFT",
+                "PENDING",
+                "SENT",
+                "ACCEPTED_SIMULATED",
+                "REJECTED_SIMULATED",
+                "CANCELLED",
+                "QUEUED",
+                "RUNNING",
+                "COMPLETED",
+                "FAILED",
+                "SIMULATED",
+                "REVOKED",
+                "EXPIRED"
+            ]
+        },
+        "readOnly": true
+    },
+    "m16_electronic_invoices": {
+        "table": "tbl_16_m16_electronic_invoices",
+        "title": "Facturación electrónica · Electronic Invoices",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                false
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                true
+            ],
+            "sale_id": [
+                "Sale Id",
+                "ref:m12_sales",
+                false
+            ],
+            "customer_id": [
+                "Customer Id",
+                "ref:m12_customers",
+                false
+            ],
+            "document_type_id": [
+                "Document Type Id",
+                "ref:m16_tax_document_types",
+                true
+            ],
+            "document_sequence_id": [
+                "Document Sequence Id",
+                "ref:m1_document_sequences",
+                false
+            ],
+            "invoice_number": [
+                "Invoice Number",
+                "text",
+                true
+            ],
+            "currency_code": [
+                "Currency Code",
+                "text",
+                true
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "branch_id": "Branch Id",
+            "sale_id": "Sale Id",
+            "customer_id": "Customer Id",
+            "document_type_id": "Document Type Id",
+            "document_sequence_id": "Document Sequence Id",
+            "issued_by_user_id": "Issued By User Id",
+            "invoice_number": "Invoice Number",
+            "issued_at": "Issued At",
+            "currency_code": "Currency Code",
+            "subtotal_minor": "Subtotal Minor",
+            "tax_minor": "Tax Minor",
+            "total_minor": "Total Minor",
+            "status": "Status",
+            "created_at": "Created At",
+            "updated_at": "Updated At"
+        },
+        "search": [
+            "invoice_number",
+            "currency_code",
+            "status"
+        ],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "filters": {
+            "status": [
+                "ACTIVE",
+                "INACTIVE",
+                "DRAFT",
+                "PENDING",
+                "SENT",
+                "ACCEPTED_SIMULATED",
+                "REJECTED_SIMULATED",
+                "CANCELLED",
+                "QUEUED",
+                "RUNNING",
+                "COMPLETED",
+                "FAILED",
+                "SIMULATED",
+                "REVOKED",
+                "EXPIRED"
+            ]
+        }
+    },
+    "m16_tax_document_types": {
+        "table": "tbl_16_m16_tax_document_types",
+        "title": "Facturación electrónica · Tax Document Types",
+        "fields": {
+            "country_code": [
+                "Country Code",
+                "text",
+                true
+            ],
+            "document_type_code": [
+                "Document Type Code",
+                "text",
+                true
+            ],
+            "document_type_name": [
+                "Document Type Name",
+                "text",
+                true
+            ],
+            "status": [
+                "Status",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "country_code": "Country Code",
+            "document_type_code": "Document Type Code",
+            "document_type_name": "Document Type Name",
+            "status": "Status",
+            "created_at": "Created At",
+            "updated_at": "Updated At"
+        },
+        "search": [
+            "country_code",
+            "document_type_code",
+            "document_type_name",
+            "status"
+        ],
+        "order": "id DESC",
+        "filters": {
+            "status": [
+                "ACTIVE",
+                "INACTIVE",
+                "DRAFT",
+                "PENDING",
+                "SENT",
+                "ACCEPTED_SIMULATED",
+                "REJECTED_SIMULATED",
+                "CANCELLED",
+                "QUEUED",
+                "RUNNING",
+                "COMPLETED",
+                "FAILED",
+                "SIMULATED",
+                "REVOKED",
+                "EXPIRED"
+            ]
+        }
+    },
+    "m16_tax_rates": {
+        "table": "tbl_16_m16_tax_rates",
+        "title": "Facturación electrónica · Tax Rates",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                false
+            ],
+            "country_code": [
+                "Country Code",
+                "text",
+                true
+            ],
+            "tax_code": [
+                "Tax Code",
+                "text",
+                true
+            ],
+            "tax_name": [
+                "Tax Name",
+                "text",
+                true
+            ],
+            "rate_basis_points": [
+                "Rate Basis Points",
+                "integer",
+                true
+            ],
+            "valid_from": [
+                "Valid From",
+                "text",
+                true
+            ],
+            "valid_to": [
+                "Valid To",
+                "text",
+                false
+            ],
+            "status": [
+                "Status",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "country_code": "Country Code",
+            "tax_code": "Tax Code",
+            "tax_name": "Tax Name",
+            "rate_basis_points": "Rate Basis Points",
+            "valid_from": "Valid From",
+            "valid_to": "Valid To",
+            "status": "Status",
+            "created_at": "Created At",
+            "updated_at": "Updated At"
+        },
+        "search": [
+            "country_code",
+            "tax_code",
+            "tax_name",
+            "status"
+        ],
+        "order": "id DESC",
+        "hiddenFields": [
+            "company_id"
+        ],
+        "filters": {
+            "status": [
+                "ACTIVE",
+                "INACTIVE",
+                "DRAFT",
+                "PENDING",
+                "SENT",
+                "ACCEPTED_SIMULATED",
+                "REJECTED_SIMULATED",
+                "CANCELLED",
+                "QUEUED",
+                "RUNNING",
+                "COMPLETED",
+                "FAILED",
+                "SIMULATED",
+                "REVOKED",
+                "EXPIRED"
+            ]
+        },
+        "includeGlobal": true
+    }
+}

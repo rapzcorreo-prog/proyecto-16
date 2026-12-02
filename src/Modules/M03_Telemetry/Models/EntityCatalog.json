@@ -1,0 +1,316 @@
+﻿{
+    "monitoring_rules":  {
+                             "table":  "tbl_16_m3_monitoring_rules",
+                             "title":  "Reglas de monitoreo",
+                             "fieldHelp":  {
+                                               "company_id":  "Se asigna a la empresa activa de la sesión.",
+                                               "rule_code":  "Código de referencia generado por el sistema.",
+                                               "threshold_value":  "Valor límite que activa la regla.",
+                                               "secondary_threshold_value":  "Solo se necesita para los operadores ENTRE y FUERA."
+                                           },
+                             "hiddenFields":  [
+                                                  "company_id",
+                                                  "rule_code"
+                                              ],
+                             "hiddenDetailFields":  [
+                                                        "company_id"
+                                                    ],
+                             "advancedFields":  [
+                                                    "branch_id",
+                                                    "process_definition_id",
+                                                    "description",
+                                                    "source_reference",
+                                                    "secondary_threshold_value",
+                                                    "evaluation_window_seconds",
+                                                    "cooldown_seconds",
+                                                    "configuration_json"
+                                                ],
+                             "fields":  {
+                                            "company_id":  [
+                                                               "Empresa",
+                                                               "ref:companies",
+                                                               true
+                                                           ],
+                                            "rule_code":  [
+                                                              "Código",
+                                                              "text",
+                                                              true
+                                                          ],
+                                            "rule_name":  [
+                                                              "Nombre",
+                                                              "text",
+                                                              true
+                                                          ],
+                                            "source_type":  [
+                                                                "Fuente",
+                                                                "enum:SYSTEM|PROCESS|DEVICE|SENSOR|MANUAL",
+                                                                true,
+                                                                "SYSTEM"
+                                                            ],
+                                            "metric_key":  [
+                                                               "Métrica",
+                                                               "text",
+                                                               true
+                                                           ],
+                                            "comparison_operator":  [
+                                                                        "Operador",
+                                                                        "enum:GT|GTE|LT|LTE|EQ|NEQ|BETWEEN|OUTSIDE",
+                                                                        true
+                                                                    ],
+                                            "threshold_value":  [
+                                                                    "Umbral",
+                                                                    "decimal",
+                                                                    true
+                                                                ],
+                                            "severity":  [
+                                                             "Severidad",
+                                                             "enum:INFO|WARNING|ERROR|CRITICAL",
+                                                             true,
+                                                             "WARNING"
+                                                         ],
+                                            "is_enabled":  [
+                                                               "Habilitada",
+                                                               "bool",
+                                                               true,
+                                                               "1"
+                                                           ],
+                                            "branch_id":  [
+                                                              "Sucursal (opcional)",
+                                                              "ref:branches",
+                                                              false
+                                                          ],
+                                            "process_definition_id":  [
+                                                                          "Proceso (opcional)",
+                                                                          "ref:process_definitions",
+                                                                          false
+                                                                      ],
+                                            "description":  [
+                                                                "Descripción",
+                                                                "text",
+                                                                false
+                                                            ],
+                                            "source_reference":  [
+                                                                     "Referencia de origen (M13 diferido)",
+                                                                     "text",
+                                                                     false
+                                                                 ],
+                                            "secondary_threshold_value":  [
+                                                                              "Segundo umbral",
+                                                                              "decimal",
+                                                                              false
+                                                                          ],
+                                            "evaluation_window_seconds":  [
+                                                                              "Ventana (segundos)",
+                                                                              "integer",
+                                                                              true,
+                                                                              "0"
+                                                                          ],
+                                            "cooldown_seconds":  [
+                                                                     "Cooldown (segundos)",
+                                                                     "integer",
+                                                                     true,
+                                                                     "300"
+                                                                 ],
+                                            "configuration_json":  [
+                                                                       "Configuración JSON",
+                                                                       "json",
+                                                                       false
+                                                                   ]
+                                        },
+                             "columns":  {
+                                             "rule_code":  "Código",
+                                             "rule_name":  "Regla",
+                                             "company_id":  "Empresa",
+                                             "severity":  "Severidad",
+                                             "source_type":  "Fuente",
+                                             "is_enabled":  "Habilitada"
+                                         },
+                             "search":  [
+                                            "rule_code",
+                                            "rule_name",
+                                            "metric_key",
+                                            "source_reference"
+                                        ],
+                             "filters":  {
+                                             "severity":  [
+                                                              "INFO",
+                                                              "WARNING",
+                                                              "ERROR",
+                                                              "CRITICAL"
+                                                          ],
+                                             "is_enabled":  [
+                                                                "0",
+                                                                "1"
+                                                            ]
+                                         },
+                             "archive":  [
+                                             "is_enabled",
+                                             0
+                                         ]
+                         },
+    "monitoring_alerts":  {
+                              "table":  "tbl_16_m3_monitoring_alerts",
+                              "title":  "Alertas manuales y de monitoreo",
+                              "fieldHelp":  {
+                                                "company_id":  "Se asigna desde la empresa activa de la sesión.",
+                                                "alert_code":  "Código generado automáticamente.",
+                                                "severity":  "Se toma de la regla seleccionada.",
+                                                "threshold_value":  "Se toma de la regla seleccionada."
+                                            },
+                              "hiddenFields":  [
+                                                   "company_id",
+                                                   "alert_code",
+                                                   "severity",
+                                                   "threshold_value"
+                                               ],
+                              "hiddenDetailFields":  [
+                                                         "company_id"
+                                                     ],
+                              "advancedFields":  [
+                                                     "branch_id",
+                                                     "process_instance_id",
+                                                     "source_reference",
+                                                     "deduplication_key"
+                                                 ],
+                              "fields":  {
+                                             "company_id":  [
+                                                                "Empresa",
+                                                                "ref:companies",
+                                                                true
+                                                            ],
+                                             "rule_id":  [
+                                                             "Regla",
+                                                             "ref:monitoring_rules",
+                                                             true
+                                                         ],
+                                             "alert_code":  [
+                                                                "Código",
+                                                                "text",
+                                                                true
+                                                            ],
+                                             "severity":  [
+                                                              "Severidad",
+                                                              "enum:INFO|WARNING|ERROR|CRITICAL",
+                                                              true
+                                                          ],
+                                             "title":  [
+                                                           "Título",
+                                                           "text",
+                                                           true
+                                                       ],
+                                             "message":  [
+                                                             "Mensaje",
+                                                             "text",
+                                                             false
+                                                         ],
+                                             "observed_value":  [
+                                                                    "Valor observado (manual)",
+                                                                    "decimal",
+                                                                    false
+                                                                ],
+                                             "threshold_value":  [
+                                                                    "Umbral",
+                                                                    "decimal",
+                                                                    false
+                                                                ],
+                                             "branch_id":  [
+                                                               "Sucursal (opcional)",
+                                                               "ref:branches",
+                                                               false
+                                                           ],
+                                             "process_instance_id":  [
+                                                                        "Ejecución (opcional)",
+                                                                        "ref:process_instances",
+                                                                        false
+                                                                    ],
+                                             "source_reference":  [
+                                                                     "Referencia externa (opcional)",
+                                                                     "text",
+                                                                     false
+                                                                 ],
+                                             "deduplication_key":  [
+                                                                       "Clave de deduplicación",
+                                                                       "text",
+                                                                       false
+                                                                   ]
+                                         },
+                              "columns":  {
+                                              "alert_code":  "Código",
+                                              "title":  "Alerta",
+                                              "branch_id":  "Sucursal",
+                                              "severity":  "Severidad",
+                                              "status":  "Estado",
+                                              "triggered_at":  "Fecha"
+                                          },
+                              "search":  [
+                                             "alert_code",
+                                             "title",
+                                             "message",
+                                             "source_reference"
+                                         ],
+                              "filters":  {
+                                              "status":  [
+                                                             "OPEN",
+                                                             "ACKNOWLEDGED",
+                                                             "RESOLVED",
+                                                             "CLOSED"
+                                                         ],
+                                              "severity":  [
+                                                               "INFO",
+                                                               "WARNING",
+                                                               "ERROR",
+                                                               "CRITICAL"
+                                                           ]
+                                          },
+                              "referenceFilters":  {
+                                                       "branch_id":  [
+                                                                         "branches",
+                                                                         "Sucursal"
+                                                                     ]
+                                                   },
+                              "dateFilter":  {
+                                                 "from":  [
+                                                              "triggered_at",
+                                                              "\u003e="
+                                                          ],
+                                                 "to":  [
+                                                            "triggered_at",
+                                                            "\u003c="
+                                                        ]
+                                             }
+                          },
+    "alert_events":  {
+                         "table":  "tbl_16_m3_monitoring_alert_events",
+                         "title":  "Eventos de alertas",
+                         "readOnly":  true,
+                         "fields":  [
+
+                                    ],
+                         "columns":  {
+                                         "alert_id":  "Alerta",
+                                         "event_type":  "Evento",
+                                         "previous_status":  "Estado anterior",
+                                         "new_status":  "Estado nuevo",
+                                         "occurred_at":  "Fecha",
+                                         "event_message":  "Detalle"
+                                     },
+                         "search":  [
+                                        "event_type",
+                                        "actor_reference",
+                                        "event_message"
+                                    ],
+                         "filters":  {
+                                         "event_type":  [
+                                                            "TRIGGERED",
+                                                            "ACKNOWLEDGED",
+                                                            "ESCALATED",
+                                                            "COMMENTED",
+                                                            "RESOLVED",
+                                                            "CLOSED",
+                                                            "REOPENED"
+                                                        ]
+                                     },
+                         "parentFilter":  "alert_id",
+                         "order":  "occurred_at ASC, id ASC"
+                     }
+}

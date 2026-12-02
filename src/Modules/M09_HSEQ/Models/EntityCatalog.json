@@ -1,0 +1,408 @@
+{
+    "m9_hseq_checklist_templates": {
+        "table": "tbl_16_m9_hseq_checklist_templates",
+        "title": "M9 Hseq Checklist Templates",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "template_code": [
+                "Template Code",
+                "text",
+                true
+            ],
+            "template_name": [
+                "Template Name",
+                "text",
+                true
+            ],
+            "description": [
+                "Description",
+                "text",
+                false
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|INACTIVE|ARCHIVED",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "template_code": "Template Code",
+            "template_name": "Template Name",
+            "status": "Status"
+        },
+        "search": [
+            "template_code",
+            "template_name",
+            "description"
+        ],
+        "order": "id DESC"
+    },
+    "m9_hseq_checklist_items": {
+        "table": "tbl_16_m9_hseq_checklist_items",
+        "title": "M9 Hseq Checklist Items",
+        "fields": {
+            "template_id": [
+                "Template Id",
+                "ref:m9_hseq_checklist_templates",
+                true
+            ],
+            "company_id": [
+                "Company Id",
+                "ref:m9_hseq_checklist_templates",
+                true
+            ],
+            "item_code": [
+                "Item Code",
+                "text",
+                true
+            ],
+            "item_text": [
+                "Item Text",
+                "text",
+                true
+            ],
+            "response_type": [
+                "Response Type",
+                "enum:BOOLEAN|TEXT|NUMBER|SELECT",
+                false,
+                "BOOLEAN"
+            ],
+            "required": [
+                "Required",
+                "text",
+                false,
+                "1"
+            ],
+            "sequence_number": [
+                "Sequence Number",
+                "integer",
+                true
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|INACTIVE",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "template_id": "Template Id",
+            "company_id": "Company Id",
+            "item_code": "Item Code",
+            "item_text": "Item Text",
+            "response_type": "Response Type",
+            "required": "Required",
+            "sequence_number": "Sequence Number",
+            "status": "Status"
+        },
+        "search": [
+            "item_code",
+            "sequence_number"
+        ],
+        "order": "id DESC"
+    },
+    "m9_hseq_inspections": {
+        "table": "tbl_16_m9_hseq_inspections",
+        "title": "M9 Hseq Inspections",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                true
+            ],
+            "template_id": [
+                "Template Id",
+                "ref:m9_hseq_checklist_templates",
+                true
+            ],
+            "inspector_user_id": [
+                "Inspector User Id",
+                "ref:m5_users",
+                false
+            ],
+            "inspection_code": [
+                "Inspection Code",
+                "text",
+                true
+            ],
+            "inspection_date": [
+                "Inspection Date",
+                "datetime",
+                true
+            ],
+            "findings": [
+                "Findings",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "branch_id": "Branch Id",
+            "template_id": "Template Id",
+            "inspector_user_id": "Inspector User Id",
+            "inspection_code": "Inspection Code",
+            "inspection_date": "Inspection Date",
+            "status": "Status",
+            "findings": "Findings"
+        },
+        "search": [
+            "inspection_code"
+        ],
+        "order": "id DESC"
+    },
+    "m9_hseq_inspection_results": {
+        "table": "tbl_16_m9_hseq_inspection_results",
+        "title": "M9 Hseq Inspection Results",
+        "fields": {
+            "inspection_id": [
+                "Inspection Id",
+                "ref:m9_hseq_inspections",
+                true
+            ],
+            "template_id": [
+                "Template Id",
+                "ref:m9_hseq_inspections",
+                true
+            ],
+            "checklist_item_id": [
+                "Checklist Item Id",
+                "ref:m9_hseq_checklist_items",
+                true
+            ],
+            "response_value": [
+                "Response Value",
+                "text",
+                false
+            ],
+            "numeric_value": [
+                "Numeric Value",
+                "text",
+                false
+            ],
+            "passed": [
+                "Passed",
+                "text",
+                false
+            ],
+            "finding": [
+                "Finding",
+                "text",
+                false
+            ],
+            "severity": [
+                "Severity",
+                "enum:LOW|MEDIUM|HIGH|CRITICAL",
+                false
+            ]
+        },
+        "columns": {
+            "inspection_id": "Inspection Id",
+            "template_id": "Template Id",
+            "checklist_item_id": "Checklist Item Id",
+            "response_value": "Response Value",
+            "numeric_value": "Numeric Value",
+            "passed": "Passed",
+            "finding": "Finding",
+            "severity": "Severity"
+        },
+        "search": [],
+        "order": "id DESC",
+        "tenantParent": [
+            "tbl_16_m9_hseq_inspections",
+            "inspection_id"
+        ],
+        "tenantBranchParent": [
+            "tbl_16_m9_hseq_inspections",
+            "inspection_id"
+        ]
+    },
+    "m9_hseq_incidents": {
+        "table": "tbl_16_m9_hseq_incidents",
+        "title": "M9 Hseq Incidents",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                true
+            ],
+            "asset_id": [
+                "Asset Id",
+                "ref:m8_assets",
+                false
+            ],
+            "reported_by_user_id": [
+                "Reported By User Id",
+                "ref:m5_users",
+                false
+            ],
+            "incident_code": [
+                "Incident Code",
+                "text",
+                true
+            ],
+            "incident_type": [
+                "Incident Type",
+                "text",
+                true
+            ],
+            "severity": [
+                "Severity",
+                "enum:LOW|MEDIUM|HIGH|CRITICAL",
+                false,
+                "LOW"
+            ],
+            "description": [
+                "Description",
+                "text",
+                true
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "branch_id": "Branch Id",
+            "asset_id": "Asset Id",
+            "reported_by_user_id": "Reported By User Id",
+            "incident_code": "Incident Code",
+            "incident_type": "Incident Type",
+            "severity": "Severity",
+            "status": "Status"
+        },
+        "search": [
+            "incident_code",
+            "description"
+        ],
+        "order": "id DESC"
+    },
+    "m9_hseq_corrective_actions": {
+        "table": "tbl_16_m9_hseq_corrective_actions",
+        "title": "M9 Hseq Corrective Actions",
+        "fields": {
+            "incident_id": [
+                "Incident Id",
+                "ref:m9_hseq_incidents",
+                true
+            ],
+            "assigned_user_id": [
+                "Assigned User Id",
+                "ref:m5_users",
+                false
+            ],
+            "action_code": [
+                "Action Code",
+                "text",
+                true
+            ],
+            "description": [
+                "Description",
+                "text",
+                true
+            ],
+            "due_date": [
+                "Due Date",
+                "datetime",
+                false
+            ],
+            "completion_notes": [
+                "Completion Notes",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "incident_id": "Incident Id",
+            "assigned_user_id": "Assigned User Id",
+            "action_code": "Action Code",
+            "due_date": "Due Date",
+            "status": "Status"
+        },
+        "search": [
+            "action_code",
+            "description"
+        ],
+        "order": "id DESC",
+        "tenantParent": [
+            "tbl_16_m9_hseq_incidents",
+            "incident_id"
+        ],
+        "tenantBranchParent": [
+            "tbl_16_m9_hseq_incidents",
+            "incident_id"
+        ]
+    },
+    "m9_hseq_evidence": {
+        "table": "tbl_16_m9_hseq_evidence",
+        "title": "M9 Hseq Evidence",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "inspection_id": [
+                "Inspection Id",
+                "ref:m9_hseq_inspections",
+                false
+            ],
+            "inspection_result_id": [
+                "Inspection Result Id",
+                "ref:m9_hseq_inspection_results",
+                false
+            ],
+            "incident_id": [
+                "Incident Id",
+                "ref:m9_hseq_incidents",
+                false
+            ],
+            "document_id": [
+                "Document Id",
+                "ref:m14_documents",
+                false
+            ],
+            "evidence_type": [
+                "Evidence Type",
+                "enum:DOCUMENT|PHOTO|VIDEO|NOTE|LINK",
+                false,
+                "DOCUMENT"
+            ],
+            "title": [
+                "Title",
+                "text",
+                false
+            ],
+            "notes": [
+                "Notes",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "inspection_id": "Inspection Id",
+            "incident_id": "Incident Id",
+            "document_id": "Document Id",
+            "evidence_type": "Evidence Type",
+            "title": "Title"
+        },
+        "search": [
+            "title"
+        ],
+        "order": "id DESC"
+    }
+}

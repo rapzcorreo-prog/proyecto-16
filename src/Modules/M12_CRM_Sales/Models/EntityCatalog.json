@@ -1,0 +1,811 @@
+{
+    "m12_customers": {
+        "table": "tbl_16_m12_customers",
+        "title": "M12 Customers",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "customer_code": [
+                "Customer Code",
+                "text",
+                true
+            ],
+            "customer_type": [
+                "Customer Type",
+                "enum:PERSON|BUSINESS|OTHER",
+                false,
+                "PERSON"
+            ],
+            "display_name": [
+                "Display Name",
+                "text",
+                true
+            ],
+            "legal_name": [
+                "Legal Name",
+                "text",
+                false
+            ],
+            "tax_identifier": [
+                "Tax Identifier",
+                "text",
+                false
+            ],
+            "email": [
+                "Email",
+                "email",
+                false
+            ],
+            "phone": [
+                "Phone",
+                "text",
+                false
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|INACTIVE|ARCHIVED",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "customer_code": "Customer Code",
+            "customer_type": "Customer Type",
+            "display_name": "Display Name",
+            "legal_name": "Legal Name",
+            "tax_identifier": "Tax Identifier",
+            "email": "Email",
+            "phone": "Phone",
+            "status": "Status"
+        },
+        "search": [
+            "customer_code",
+            "display_name",
+            "legal_name",
+            "email"
+        ],
+        "order": "id DESC"
+    },
+    "m12_customer_addresses": {
+        "table": "tbl_16_m12_customer_addresses",
+        "title": "M12 Customer Addresses",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m12_customers",
+                true
+            ],
+            "customer_id": [
+                "Customer Id",
+                "ref:m12_customers",
+                true
+            ],
+            "address_type": [
+                "Address Type",
+                "enum:BILLING|SHIPPING|HOME|WORK|OTHER",
+                false,
+                "OTHER"
+            ],
+            "recipient_name": [
+                "Recipient Name",
+                "text",
+                false
+            ],
+            "address_line1": [
+                "Address Line1",
+                "text",
+                true
+            ],
+            "address_line2": [
+                "Address Line2",
+                "text",
+                false
+            ],
+            "district": [
+                "District",
+                "text",
+                false
+            ],
+            "city": [
+                "City",
+                "text",
+                false
+            ],
+            "region": [
+                "Region",
+                "text",
+                false
+            ],
+            "postal_code": [
+                "Postal Code",
+                "text",
+                false
+            ],
+            "country_code": [
+                "Country Code",
+                "text",
+                true
+            ],
+            "is_default": [
+                "Is Default",
+                "text",
+                false,
+                "0"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "customer_id": "Customer Id",
+            "address_type": "Address Type",
+            "recipient_name": "Recipient Name",
+            "address_line1": "Address Line1",
+            "address_line2": "Address Line2",
+            "district": "District",
+            "city": "City",
+            "region": "Region",
+            "postal_code": "Postal Code",
+            "country_code": "Country Code",
+            "is_default": "Is Default"
+        },
+        "search": [
+            "recipient_name",
+            "postal_code",
+            "country_code"
+        ],
+        "order": "id DESC"
+    },
+    "m12_sales_channels": {
+        "table": "tbl_16_m12_sales_channels",
+        "title": "M12 Sales Channels",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "channel_code": [
+                "Channel Code",
+                "text",
+                true
+            ],
+            "channel_name": [
+                "Channel Name",
+                "text",
+                true
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|INACTIVE",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "channel_code": "Channel Code",
+            "channel_name": "Channel Name",
+            "status": "Status"
+        },
+        "search": [
+            "channel_code",
+            "channel_name"
+        ],
+        "order": "id DESC"
+    },
+    "m12_pos_terminals": {
+        "table": "tbl_16_m12_pos_terminals",
+        "title": "M12 Pos Terminals",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_branches",
+                true
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                true
+            ],
+            "sales_channel_id": [
+                "Sales Channel Id",
+                "ref:m12_sales_channels",
+                true
+            ],
+            "terminal_code": [
+                "Terminal Code",
+                "text",
+                true
+            ],
+            "terminal_name": [
+                "Terminal Name",
+                "text",
+                false
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|INACTIVE",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "branch_id": "Branch Id",
+            "sales_channel_id": "Sales Channel Id",
+            "terminal_code": "Terminal Code",
+            "terminal_name": "Terminal Name",
+            "status": "Status"
+        },
+        "search": [
+            "terminal_code",
+            "terminal_name"
+        ],
+        "order": "id DESC"
+    },
+    "m12_cash_register_sessions": {
+        "table": "tbl_16_m12_cash_register_sessions",
+        "title": "M12 Cash Register Sessions",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m12_pos_terminals",
+                true
+            ],
+            "pos_terminal_id": [
+                "Pos Terminal Id",
+                "ref:m12_pos_terminals",
+                true
+            ],
+            "opened_by_user_id": [
+                "Opened By User Id",
+                "ref:m5_users",
+                true
+            ],
+            "closed_by_user_id": [
+                "Closed By User Id",
+                "ref:m5_users",
+                false
+            ],
+            "opening_amount_minor": [
+                "Opening Amount Minor",
+                "integer",
+                false,
+                "0"
+            ],
+            "counted_amount_minor": [
+                "Counted Amount Minor",
+                "integer",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "pos_terminal_id": "Pos Terminal Id",
+            "opened_by_user_id": "Opened By User Id",
+            "closed_by_user_id": "Closed By User Id",
+            "opening_amount_minor": "Opening Amount Minor",
+            "counted_amount_minor": "Counted Amount Minor",
+            "status": "Status"
+        },
+        "search": [],
+        "order": "id DESC"
+    },
+    "m12_cash_register_movements": {
+        "table": "tbl_16_m12_cash_register_movements",
+        "title": "M12 Cash Register Movements",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m12_cash_register_sessions",
+                true
+            ],
+            "cash_register_session_id": [
+                "Cash Register Session Id",
+                "ref:m12_cash_register_sessions",
+                true
+            ],
+            "recorded_by_user_id": [
+                "Recorded By User Id",
+                "ref:m5_users",
+                true
+            ],
+            "movement_type": [
+                "Movement Type",
+                "enum:CASH_IN|CASH_OUT|OPENING|CLOSING_ADJUSTMENT",
+                true
+            ],
+            "amount_minor": [
+                "Amount Minor",
+                "integer",
+                true
+            ],
+            "reference": [
+                "Reference",
+                "text",
+                false
+            ],
+            "description": [
+                "Description",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "cash_register_session_id": "Cash Register Session Id",
+            "recorded_by_user_id": "Recorded By User Id",
+            "movement_type": "Movement Type",
+            "amount_minor": "Amount Minor",
+            "reference": "Reference"
+        },
+        "search": [
+            "description"
+        ],
+        "order": "id DESC"
+    },
+    "m12_sales": {
+        "table": "tbl_16_m12_sales",
+        "title": "M12 Sales",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_branches",
+                true
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                true
+            ],
+            "customer_id": [
+                "Customer Id",
+                "ref:m12_customers",
+                false
+            ],
+            "sales_channel_id": [
+                "Sales Channel Id",
+                "ref:m12_sales_channels",
+                true
+            ],
+            "pos_terminal_id": [
+                "Pos Terminal Id",
+                "ref:m12_pos_terminals",
+                false
+            ],
+            "cash_register_session_id": [
+                "Cash Register Session Id",
+                "ref:m12_cash_register_sessions",
+                false
+            ],
+            "cashier_user_id": [
+                "Cashier User Id",
+                "ref:m5_users",
+                false
+            ],
+            "sale_number": [
+                "Sale Number",
+                "text",
+                true
+            ],
+            "currency_code": [
+                "Currency Code",
+                "text",
+                true
+            ],
+            "subtotal_minor": [
+                "Subtotal Minor",
+                "integer",
+                false,
+                "0"
+            ],
+            "discount_minor": [
+                "Discount Minor",
+                "integer",
+                false,
+                "0"
+            ],
+            "tax_minor": [
+                "Tax Minor",
+                "integer",
+                false,
+                "0"
+            ],
+            "total_minor": [
+                "Total Minor",
+                "integer",
+                false,
+                "0"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "branch_id": "Branch Id",
+            "customer_id": "Customer Id",
+            "sales_channel_id": "Sales Channel Id",
+            "pos_terminal_id": "Pos Terminal Id",
+            "cash_register_session_id": "Cash Register Session Id",
+            "cashier_user_id": "Cashier User Id",
+            "sale_number": "Sale Number",
+            "currency_code": "Currency Code",
+            "subtotal_minor": "Subtotal Minor",
+            "discount_minor": "Discount Minor",
+            "tax_minor": "Tax Minor",
+            "total_minor": "Total Minor",
+            "status": "Status"
+        },
+        "search": [
+            "sale_number",
+            "currency_code"
+        ],
+        "order": "id DESC"
+    },
+    "m12_sale_lines": {
+        "table": "tbl_16_m12_sale_lines",
+        "title": "M12 Sale Lines",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m12_sales",
+                true
+            ],
+            "sale_id": [
+                "Sale Id",
+                "ref:m12_sales",
+                true
+            ],
+            "line_number": [
+                "Line Number",
+                "integer",
+                true
+            ],
+            "product_id": [
+                "Product Id",
+                "ref:m4_products",
+                true
+            ],
+            "unit_id": [
+                "Unit Id",
+                "ref:m4_units_of_measure",
+                true
+            ],
+            "description": [
+                "Description",
+                "text",
+                false
+            ],
+            "quantity": [
+                "Quantity",
+                "decimal",
+                true
+            ],
+            "unit_price_minor": [
+                "Unit Price Minor",
+                "integer",
+                true
+            ],
+            "discount_minor": [
+                "Discount Minor",
+                "integer",
+                false,
+                "0"
+            ],
+            "tax_minor": [
+                "Tax Minor",
+                "integer",
+                false,
+                "0"
+            ],
+            "line_total_minor": [
+                "Line Total Minor",
+                "integer",
+                false,
+                "0"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "sale_id": "Sale Id",
+            "line_number": "Line Number",
+            "product_id": "Product Id",
+            "unit_id": "Unit Id",
+            "quantity": "Quantity",
+            "unit_price_minor": "Unit Price Minor",
+            "discount_minor": "Discount Minor",
+            "tax_minor": "Tax Minor",
+            "line_total_minor": "Line Total Minor"
+        },
+        "search": [
+            "line_number",
+            "description"
+        ],
+        "order": "id DESC"
+    },
+    "m12_sale_payments": {
+        "table": "tbl_16_m12_sale_payments",
+        "title": "M12 Sale Payments",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m12_sales",
+                true
+            ],
+            "sale_id": [
+                "Sale Id",
+                "ref:m12_sales",
+                true
+            ],
+            "payment_method": [
+                "Payment Method",
+                "enum:CASH|CARD|TRANSFER|VOUCHER|OTHER",
+                true
+            ],
+            "amount_minor": [
+                "Amount Minor",
+                "integer",
+                true
+            ],
+            "currency_code": [
+                "Currency Code",
+                "text",
+                true
+            ],
+            "payment_reference": [
+                "Payment Reference",
+                "text",
+                false
+            ],
+            "status": [
+                "Status",
+                "enum:PENDING|PAID|FAILED|REFUNDED|VOIDED",
+                false,
+                "PENDING"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "sale_id": "Sale Id",
+            "payment_method": "Payment Method",
+            "amount_minor": "Amount Minor",
+            "currency_code": "Currency Code",
+            "payment_reference": "Payment Reference",
+            "status": "Status"
+        },
+        "search": [
+            "currency_code"
+        ],
+        "order": "id DESC"
+    },
+    "m12_sales_returns": {
+        "table": "tbl_16_m12_sales_returns",
+        "title": "M12 Sales Returns",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m12_sales",
+                true
+            ],
+            "sale_id": [
+                "Sale Id",
+                "ref:m12_sales",
+                true
+            ],
+            "processed_by_user_id": [
+                "Processed By User Id",
+                "ref:m5_users",
+                true
+            ],
+            "return_number": [
+                "Return Number",
+                "text",
+                true
+            ],
+            "reason": [
+                "Reason",
+                "text",
+                false
+            ],
+            "total_minor": [
+                "Total Minor",
+                "integer",
+                false,
+                "0"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "sale_id": "Sale Id",
+            "processed_by_user_id": "Processed By User Id",
+            "return_number": "Return Number",
+            "status": "Status",
+            "reason": "Reason",
+            "total_minor": "Total Minor"
+        },
+        "search": [
+            "return_number"
+        ],
+        "order": "id DESC"
+    },
+    "m12_sales_return_lines": {
+        "table": "tbl_16_m12_sales_return_lines",
+        "title": "M12 Sales Return Lines",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m12_sales_returns",
+                true
+            ],
+            "sales_return_id": [
+                "Sales Return Id",
+                "ref:m12_sales_returns",
+                true
+            ],
+            "sale_id": [
+                "Sale Id",
+                "ref:m12_sales_returns",
+                true
+            ],
+            "sale_line_id": [
+                "Sale Line Id",
+                "ref:m12_sale_lines",
+                true
+            ],
+            "product_id": [
+                "Product Id",
+                "ref:m12_sale_lines",
+                true
+            ],
+            "quantity": [
+                "Quantity",
+                "decimal",
+                true
+            ],
+            "refund_amount_minor": [
+                "Refund Amount Minor",
+                "integer",
+                true
+            ],
+            "reason": [
+                "Reason",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "sales_return_id": "Sales Return Id",
+            "sale_id": "Sale Id",
+            "sale_line_id": "Sale Line Id",
+            "product_id": "Product Id",
+            "quantity": "Quantity",
+            "refund_amount_minor": "Refund Amount Minor",
+            "reason": "Reason"
+        },
+        "search": [],
+        "order": "id DESC"
+    },
+    "m12_customer_interactions": {
+        "table": "tbl_16_m12_customer_interactions",
+        "title": "M12 Customer Interactions",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m12_customers",
+                true
+            ],
+            "customer_id": [
+                "Customer Id",
+                "ref:m12_customers",
+                true
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                false
+            ],
+            "sale_id": [
+                "Sale Id",
+                "ref:m12_sales",
+                false
+            ],
+            "handled_by_user_id": [
+                "Handled By User Id",
+                "ref:m5_users",
+                false
+            ],
+            "interaction_type": [
+                "Interaction Type",
+                "enum:CALL|EMAIL|VISIT|CHAT|OTHER",
+                true
+            ],
+            "summary": [
+                "Summary",
+                "text",
+                true
+            ],
+            "details": [
+                "Details",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "customer_id": "Customer Id",
+            "branch_id": "Branch Id",
+            "sale_id": "Sale Id",
+            "handled_by_user_id": "Handled By User Id",
+            "interaction_type": "Interaction Type",
+            "summary": "Summary"
+        },
+        "search": [
+            "summary"
+        ],
+        "order": "id DESC"
+    },
+    "m12_customer_claims": {
+        "table": "tbl_16_m12_customer_claims",
+        "title": "M12 Customer Claims",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m12_customers",
+                true
+            ],
+            "customer_id": [
+                "Customer Id",
+                "ref:m12_customers",
+                true
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                true
+            ],
+            "sale_id": [
+                "Sale Id",
+                "ref:m12_sales",
+                false
+            ],
+            "assigned_user_id": [
+                "Assigned User Id",
+                "ref:m5_users",
+                false
+            ],
+            "claim_number": [
+                "Claim Number",
+                "text",
+                true
+            ],
+            "subject": [
+                "Subject",
+                "text",
+                true
+            ],
+            "description": [
+                "Description",
+                "text",
+                true
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "customer_id": "Customer Id",
+            "branch_id": "Branch Id",
+            "sale_id": "Sale Id",
+            "assigned_user_id": "Assigned User Id",
+            "claim_number": "Claim Number",
+            "subject": "Subject",
+            "status": "Status"
+        },
+        "search": [
+            "claim_number",
+            "subject",
+            "description"
+        ],
+        "order": "id DESC"
+    }
+}

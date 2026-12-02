@@ -1,0 +1,347 @@
+{
+    "m10_cost_centers": {
+        "table": "tbl_16_m10_cost_centers",
+        "title": "M10 Cost Centers",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                false
+            ],
+            "parent_cost_center_id": [
+                "Parent Cost Center Id",
+                "ref:m10_cost_centers",
+                false
+            ],
+            "cost_center_code": [
+                "Cost Center Code",
+                "text",
+                true
+            ],
+            "cost_center_name": [
+                "Cost Center Name",
+                "text",
+                true
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|INACTIVE",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "branch_id": "Branch Id",
+            "parent_cost_center_id": "Parent Cost Center Id",
+            "cost_center_code": "Cost Center Code",
+            "cost_center_name": "Cost Center Name",
+            "status": "Status"
+        },
+        "search": [
+            "cost_center_code",
+            "cost_center_name"
+        ],
+        "order": "id DESC"
+    },
+    "m10_expense_categories": {
+        "table": "tbl_16_m10_expense_categories",
+        "title": "M10 Expense Categories",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                false
+            ],
+            "category_code": [
+                "Category Code",
+                "text",
+                true
+            ],
+            "category_name": [
+                "Category Name",
+                "text",
+                true
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|INACTIVE",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "category_code": "Category Code",
+            "category_name": "Category Name",
+            "status": "Status"
+        },
+        "search": [
+            "category_code",
+            "category_name"
+        ],
+        "order": "id DESC"
+    },
+    "m10_financial_documents": {
+        "table": "tbl_16_m10_financial_documents",
+        "title": "M10 Financial Documents",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                true
+            ],
+            "expense_category_id": [
+                "Expense Category Id",
+                "ref:m10_expense_categories",
+                false
+            ],
+            "cost_center_id": [
+                "Cost Center Id",
+                "ref:m10_cost_centers",
+                false
+            ],
+            "created_by_user_id": [
+                "Created By User Id",
+                "ref:m5_users",
+                false
+            ],
+            "document_type": [
+                "Document Type",
+                "enum:EXPENSE|INCOME|PAYABLE|RECEIVABLE|ADJUSTMENT",
+                true
+            ],
+            "document_number": [
+                "Document Number",
+                "text",
+                true
+            ],
+            "document_date": [
+                "Document Date",
+                "datetime",
+                true
+            ],
+            "currency_code": [
+                "Currency Code",
+                "text",
+                true
+            ],
+            "total_minor": [
+                "Total Minor",
+                "integer",
+                false,
+                "0"
+            ],
+            "description": [
+                "Description",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "branch_id": "Branch Id",
+            "expense_category_id": "Expense Category Id",
+            "cost_center_id": "Cost Center Id",
+            "created_by_user_id": "Created By User Id",
+            "document_type": "Document Type",
+            "document_number": "Document Number",
+            "document_date": "Document Date",
+            "currency_code": "Currency Code",
+            "total_minor": "Total Minor",
+            "status": "Status"
+        },
+        "search": [
+            "document_number",
+            "currency_code",
+            "description"
+        ],
+        "order": "id DESC"
+    },
+    "m10_financial_document_lines": {
+        "table": "tbl_16_m10_financial_document_lines",
+        "title": "M10 Financial Document Lines",
+        "fields": {
+            "financial_document_id": [
+                "Financial Document Id",
+                "ref:m10_financial_documents",
+                true
+            ],
+            "company_id": [
+                "Company Id",
+                "ref:m10_financial_documents",
+                true
+            ],
+            "expense_category_id": [
+                "Expense Category Id",
+                "ref:m10_expense_categories",
+                true
+            ],
+            "cost_center_id": [
+                "Cost Center Id",
+                "ref:m10_cost_centers",
+                false
+            ],
+            "line_number": [
+                "Line Number",
+                "integer",
+                true
+            ],
+            "description": [
+                "Description",
+                "text",
+                false
+            ],
+            "quantity": [
+                "Quantity",
+                "decimal",
+                false,
+                "1"
+            ],
+            "unit_amount_minor": [
+                "Unit Amount Minor",
+                "integer",
+                true
+            ],
+            "amount_minor": [
+                "Amount Minor",
+                "integer",
+                true
+            ]
+        },
+        "columns": {
+            "financial_document_id": "Financial Document Id",
+            "company_id": "Company Id",
+            "expense_category_id": "Expense Category Id",
+            "cost_center_id": "Cost Center Id",
+            "line_number": "Line Number",
+            "quantity": "Quantity",
+            "unit_amount_minor": "Unit Amount Minor",
+            "amount_minor": "Amount Minor"
+        },
+        "search": [
+            "line_number",
+            "description"
+        ],
+        "order": "id DESC",
+        "tenantBranchParent": [
+            "tbl_16_m10_financial_documents",
+            "financial_document_id"
+        ]
+    },
+    "m10_cost_allocations": {
+        "table": "tbl_16_m10_cost_allocations",
+        "title": "M10 Cost Allocations",
+        "fields": {
+            "financial_document_line_id": [
+                "Financial Document Line Id",
+                "ref:m10_financial_document_lines",
+                true
+            ],
+            "company_id": [
+                "Company Id",
+                "ref:m10_financial_document_lines",
+                true
+            ],
+            "cost_center_id": [
+                "Cost Center Id",
+                "ref:m10_cost_centers",
+                true
+            ],
+            "allocation_percent": [
+                "Allocation Percent",
+                "integer",
+                false
+            ],
+            "amount_minor": [
+                "Amount Minor",
+                "integer",
+                true
+            ]
+        },
+        "columns": {
+            "financial_document_line_id": "Financial Document Line Id",
+            "company_id": "Company Id",
+            "cost_center_id": "Cost Center Id",
+            "allocation_percent": "Allocation Percent",
+            "amount_minor": "Amount Minor"
+        },
+        "search": [],
+        "order": "id DESC",
+        "readOnly": true
+    },
+    "m10_financial_payment_records": {
+        "table": "tbl_16_m10_financial_payment_records",
+        "title": "M10 Financial Payment Records",
+        "fields": {
+            "financial_document_id": [
+                "Financial Document Id",
+                "ref:m10_financial_documents",
+                true
+            ],
+            "company_id": [
+                "Company Id",
+                "ref:m10_financial_documents",
+                true
+            ],
+            "recorded_by_user_id": [
+                "Recorded By User Id",
+                "ref:m5_users",
+                false
+            ],
+            "payment_method": [
+                "Payment Method",
+                "enum:CASH|CARD|TRANSFER|CHECK|OTHER",
+                true
+            ],
+            "amount_minor": [
+                "Amount Minor",
+                "integer",
+                true
+            ],
+            "payment_date": [
+                "Payment Date",
+                "datetime",
+                true
+            ],
+            "reference": [
+                "Reference",
+                "text",
+                false
+            ],
+            "status": [
+                "Status",
+                "enum:RECORDED|VOID",
+                false,
+                "RECORDED"
+            ]
+        },
+        "columns": {
+            "financial_document_id": "Financial Document Id",
+            "company_id": "Company Id",
+            "recorded_by_user_id": "Recorded By User Id",
+            "payment_method": "Payment Method",
+            "amount_minor": "Amount Minor",
+            "payment_date": "Payment Date",
+            "reference": "Reference",
+            "status": "Status"
+        },
+        "search": [],
+        "order": "id DESC",
+        "readOnly": true,
+        "tenantBranchParent": [
+            "tbl_16_m10_financial_documents",
+            "financial_document_id"
+        ]
+    }
+}

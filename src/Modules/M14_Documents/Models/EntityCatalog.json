@@ -1,0 +1,156 @@
+{
+    "m14_documents": {
+        "table": "tbl_16_m14_documents",
+        "title": "M14 Documents",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m1_companies",
+                true
+            ],
+            "branch_id": [
+                "Branch Id",
+                "ref:m1_branches",
+                false
+            ],
+            "owner_user_id": [
+                "Owner User Id",
+                "ref:m5_users",
+                false
+            ],
+            "document_code": [
+                "Document Code",
+                "text",
+                true
+            ],
+            "title": [
+                "Title",
+                "text",
+                true
+            ],
+            "description": [
+                "Description",
+                "text",
+                false
+            ],
+            "mime_type": [
+                "Mime Type",
+                "text",
+                false
+            ],
+            "file_name": [
+                "File Name",
+                "text",
+                false
+            ],
+            "file_size_bytes": [
+                "File Size Bytes",
+                "integer",
+                false
+            ],
+            "checksum_sha256": [
+                "Checksum Sha256",
+                "text",
+                false
+            ],
+            "status": [
+                "Status",
+                "enum:ACTIVE|ARCHIVED|DELETED",
+                false,
+                "ACTIVE"
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "branch_id": "Branch Id",
+            "owner_user_id": "Owner User Id",
+            "document_code": "Document Code",
+            "title": "Title",
+            "mime_type": "Mime Type",
+            "file_name": "File Name",
+            "file_size_bytes": "File Size Bytes",
+            "status": "Status"
+        },
+        "search": [
+            "document_code",
+            "title",
+            "description",
+            "file_name"
+        ],
+        "order": "id DESC",
+        "readOnly": true,
+        "includeCompanyWideBranch": true
+    },
+    "m14_document_versions": {
+        "table": "tbl_16_m14_document_versions",
+        "title": "M14 Document Versions",
+        "fields": {
+            "company_id": [
+                "Company Id",
+                "ref:m14_documents",
+                true
+            ],
+            "document_id": [
+                "Document Id",
+                "ref:m14_documents",
+                true
+            ],
+            "version_number": [
+                "Version Number",
+                "integer",
+                true
+            ],
+            "file_name": [
+                "File Name",
+                "text",
+                false
+            ],
+            "mime_type": [
+                "Mime Type",
+                "text",
+                false
+            ],
+            "file_size_bytes": [
+                "File Size Bytes",
+                "integer",
+                false
+            ],
+            "checksum_sha256": [
+                "Checksum Sha256",
+                "text",
+                true
+            ],
+            "created_by_user_id": [
+                "Created By User Id",
+                "ref:m5_users",
+                false
+            ],
+            "change_note": [
+                "Change Note",
+                "text",
+                false
+            ]
+        },
+        "columns": {
+            "company_id": "Company Id",
+            "document_id": "Document Id",
+            "version_number": "Version Number",
+            "file_name": "File Name",
+            "mime_type": "Mime Type",
+            "file_size_bytes": "File Size Bytes",
+            "created_by_user_id": "Created By User Id",
+            "change_note": "Change Note"
+        },
+        "search": [
+            "version_number",
+            "file_name"
+        ],
+        "order": "id DESC",
+        "readOnly": true,
+        "tenantBranchParent": [
+            "tbl_16_m14_documents",
+            "document_id"
+        ],
+        "includeCompanyWideBranch": true
+    }
+}
