@@ -1,6 +1,6 @@
 # M17 · Informes PDF
 
-M17 genera los informes definidos y los informes integrales seleccionados por el usuario. Cada PDF incluye en la primera página un QR empresarial firmado, ampliado para facilitar el escaneo con teléfono, que abre el portal `/qr/company`.
+En `/modules/m17`, las cuentas con permiso de generación pueden elegir una o varias secciones y un período opcional para crear un único informe integral; al enviarlo, el navegador descarga el PDF directamente. M17 también genera los informes definidos. Cada PDF incluye en la primera página un QR empresarial firmado, ampliado para facilitar el escaneo con teléfono, que abre el portal `/qr/company`.
 
 El portal público ofrece un menú breve con los datos generales de la empresa y sus sucursales; no expone el catálogo ni existencias. El `company_id` siempre procede del contexto autenticado durante la generación; nunca se acepta del formulario.
 

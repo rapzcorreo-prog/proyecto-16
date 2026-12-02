@@ -19,7 +19,7 @@ final class ModuleCatalog
                 'company_id'=>['Empresa','ref:companies',true], 'default_branch_id'=>['Sucursal predeterminada','ref:branches',false],
                 'username'=>['Usuario','text',true], 'email'=>['Correo','email',true], 'display_name'=>['Nombre visible','text',true],
                 'password'=>['Contraseña inicial/nueva','text',false], 'status'=>['Estado','enum:ACTIVE|INACTIVE',true,'ACTIVE'], 'must_change_password'=>['Cambiar contraseña en siguiente acceso','bool',true,'1'],
-            ],['company_id'=>'Empresa','default_branch_id'=>'Sucursal','username'=>'Usuario','email'=>'Correo','display_name'=>'Nombre','status'=>'Estado','last_login_at'=>'Último acceso'],['username','email','display_name'],['status'=>['ACTIVE','INACTIVE']],false,['status','INACTIVE']),
+            ],['company_id'=>'Empresa','default_branch_id'=>'Sucursal','username'=>'Usuario','email'=>'Correo','display_name'=>'Nombre','status'=>'Estado','last_login_at'=>'Último acceso'],['username','email','display_name'],['status'=>['ACTIVE','INACTIVE']],false,['status','INACTIVE'],null,['hiddenFields'=>['company_id']]),
             'roles'=>$def('tbl_16_m5_roles','Roles',[
                 'company_id'=>['Empresa','ref:companies',true], 'role_code'=>['Código','text',true], 'role_name'=>['Nombre','text',true], 'description'=>['Descripción','text',false], 'status'=>['Estado','enum:ACTIVE|INACTIVE',true,'ACTIVE'],
             ],['company_id'=>'Empresa','role_code'=>'Código','role_name'=>'Rol','is_system'=>'Sistema','status'=>'Estado'],['role_code','role_name','description'],['status'=>['ACTIVE','INACTIVE']],false,['status','INACTIVE'],null,['hiddenFields'=>['role_code']]),

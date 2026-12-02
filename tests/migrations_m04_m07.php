@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use App\Core\Database\Migration;
+use App\Core\Security\CompanyContext;
 use App\Core\Security\CsrfToken;
 use App\Core\Security\TenantContext;
 use App\Modules\M04_Inventory\Models\ModuleCatalog as InventoryCatalog;
@@ -85,28 +86,21 @@ try {
     $assert($pdo->query('PRAGMA integrity_check')->fetchColumn() === 'ok', 'la copia supera integrity_check');
     $assert((int) $pdo->query("SELECT COUNT(*) FROM schema_migrations")->fetchColumn() === 16, 'las dieciséis migraciones vigentes quedan registradas en la copia de integración');
 
+    $audit = new AuditService($pdo);
+    $auth = new AuthService($pdo, audit: $audit);
+    $companyCode = 'TEST-' . bin2hex(random_bytes(5));
+    $insertCompany = $pdo->prepare("INSERT INTO tbl_16_m1_companies(company_code,legal_name,status) VALUES(:code,'Empresa de pruebas de integración','ACTIVE')");
+    $insertCompany->execute([':code' => $companyCode]);
+    $companyId = (int) $pdo->lastInsertId();
+    $otherCompanyCode = 'OTHER-' . bin2hex(random_bytes(5));
+    $insertCompany->execute([':code' => $otherCompanyCode]);
+    $otherCompanyId = (int) $pdo->lastInsertId();
+    $insertBranch = $pdo->prepare("INSERT INTO tbl_16_m1_branches(company_id,branch_code,branch_name,status) VALUES(:company,'TEST-HQ','Sucursal de pruebas','ACTIVE')");
+    $insertBranch->execute([':company' => $companyId]);
+    $branchId = (int) $pdo->lastInsertId();
     $sessionDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'sistema16-session-' . bin2hex(random_bytes(6));
     mkdir($sessionDirectory, 0700);
     session_save_path($sessionDirectory);
-    $audit = new AuditService($pdo);
-    $auth = new AuthService($pdo, audit: $audit);
-    $companyId = (int) $pdo->query('SELECT id FROM tbl_16_m1_companies ORDER BY id LIMIT 1')->fetchColumn();
-    $branchStmt = $pdo->prepare('SELECT id FROM tbl_16_m1_branches WHERE company_id=:company ORDER BY id LIMIT 1');
-    $branchStmt->execute([':company' => $companyId]);
-    $branchId = (int) $branchStmt->fetchColumn();
-    $pdo->exec('PRAGMA foreign_keys=OFF');
-    foreach ([
-        'tbl_16_m5_password_reset_tokens',
-        'tbl_16_m5_user_sessions',
-        'rel_16_m5_user_branch_access',
-        'rel_16_m5_user_roles',
-        'rel_16_m5_role_permissions',
-        'tbl_16_m5_users',
-        'tbl_16_m5_roles',
-    ] as $table) {
-        $pdo->exec('DELETE FROM ' . $table);
-    }
-    $pdo->exec('PRAGMA foreign_keys=ON');
     $adminId = $auth->setupFirstAdmin($companyId, $branchId, 'test.admin', 'test.admin@example.invalid', 'Administrador de prueba', 'test-admin-password-2026');
     $assert($adminId > 0 && $auth->hasUsers(), 'M05 crea el primer administrador en una transacción');
     $assert($auth->authenticate('test.admin', 'test-admin-password-2026', $companyId), 'M05 autentica credenciales válidas dentro del tenant');
@@ -116,6 +110,7 @@ try {
     $csrf=CsrfToken::get();$assert(CsrfToken::verify($csrf)&&!CsrfToken::verify('invalid-token'), 'M05 conserva protección CSRF por sesión');
 
     $users = new UserAccessService($pdo, auth: $auth, audit: $audit);
+    $users->setTenantContext(CompanyContext::fromIdentity($identity, $auth->roles($adminId), $auth->permissions($adminId)));
     $roleForm=RecordPage::render(module:'M05',title:'Usuarios',path:'/modules/m5',entities:$users->entities(),entity:'roles',definition:$users->entity('roles'),listing:['rows'=>[],'total'=>0,'page'=>1,'pages'=>1],record:null,mode:'form',error:null,options:static fn(string $lookup,array $context=[]):array=>[],query:['entity'=>'roles']);
     $assert(str_contains($roleForm,'name="role_name"')&&!str_contains($roleForm,'name="role_code"'), 'M05 oculta el código interno en el formulario de roles');
     $userId = $users->save('users', ['company_id'=>$companyId,'default_branch_id'=>$branchId,'username'=>'operator.one','email'=>'operator@example.invalid','display_name'=>'Operador','password'=>'operator-password-2026','status'=>'ACTIVE','must_change_password'=>'0']);
@@ -260,7 +255,6 @@ try {
     $assignmentId=$planning->save('schedule_assignments',['schedule_id'=>$scheduleId,'user_id'=>$userId,'asset_id'=>$assetId,'assignment_start'=>'2026-11-17 08:00','assignment_end'=>'2026-11-17 17:00','assignment_role'=>'Operador','status'=>'ACTIVE']);
     $planning->transitionSchedule($scheduleId,'publish');
     $assert($assignmentId>0 && $planning->find('operational_schedules',$scheduleId)['status']==='PUBLISHED', 'M07 persiste asignación real de usuario/activo y valida transición');
-    $otherCompanyId=(int)$pdo->query('SELECT id FROM tbl_16_m1_companies WHERE id<>'.(int)$companyId.' ORDER BY id LIMIT 1')->fetchColumn();
     if($otherCompanyId>0){
         $foreignTenant=TenantContext::fromIdentity(['id'=>$adminId,'company_id'=>$otherCompanyId]);
         $inventory->setTenantContext($foreignTenant);
@@ -285,11 +279,11 @@ try {
 
     echo 'OK: ' . $assertions . " verificaciones M05/M04/M06/M07 sobre copia temporal.\n";
 } finally {
-    if (session_status() === PHP_SESSION_ACTIVE) { session_write_close(); session_destroy(); }
+    if (session_status() === PHP_SESSION_ACTIVE) { session_unset(); session_destroy(); }
     if (isset($statement)) {
         $statement->closeCursor();
     }
-    unset($statement, $migration, $branchStmt, $permissionStmt, $balance, $lockout, $storedToken, $revoked, $audit, $auth, $users, $inventory, $planning, $identity, $userView, $pdo);
+    unset($statement, $migration, $branchStmt, $permissionStmt, $balance, $lotLine, $lotRow, $lotBalance, $lockout, $storedToken, $revoked, $insertCompany, $insertBranch, $renderInventoryForm, $audit, $auth, $users, $inventory, $planning, $identity, $userView, $pdo);
     gc_collect_cycles();
     foreach ([$temporaryPath, $temporaryPath . '-wal', $temporaryPath . '-shm', $temporaryPath . '-journal'] as $file) {
         if (is_file($file)) unlink($file);

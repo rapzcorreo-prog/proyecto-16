@@ -61,7 +61,20 @@ Para instalaciones anteriores que ya tienen una empresa activa sin usuarios, `/a
 php bin/provision_admin.php --company=1 --branch=1 --username=admin --email=admin@example.test --name="Administrador local"
 ```
 
-Cambie los identificadores por los existentes en su base de datos. El comando solicita la contraseña sin guardarla en el repositorio. El administrador local recibe los permisos habilitados para su empresa. El flujo web de registro y el primer administrador están restringidos a `APP_ENV=development`, host loopback y conexión cliente loopback.
+Cambie los identificadores por los existentes en su base de datos. El comando solicita la contraseña sin guardarla en el repositorio. El administrador local recibe los permisos habilitados para su empresa. El autorregistro inicial de empresas se permite por HTTPS público configurado; el primer administrador de una empresa existente vacía sigue siendo local.
+
+El inicio de sesión y las escrituras autenticadas pueden habilitarse detrás de un origen HTTPS público configurando `APP_PUBLIC_BASE_URL` con el origen exacto (esquema, dominio y puerto). La aplicación acepta esas solicitudes remotas solo cuando llegan por HTTPS y su host/puerto coinciden con ese valor. Las rutas siguen exigiendo sesión, permisos, CSRF, validación de tenant y sucursal; el identificador de empresa continúa derivándose de la sesión cuando corresponde. Si el TLS termina en un proxy inverso, configure el servidor web/PHP para marcar la conexión interna como HTTPS (`HTTPS=on`); la aplicación no confía directamente en `X-Forwarded-Proto` ni en cabeceras enviadas por el cliente. En desarrollo también se permiten escrituras desde loopback.
+
+El aprovisionamiento de empresas nuevas también puede hacerse desde ese origen HTTPS en `/modules/m1/register?mode=company`: la empresa, sus sucursales y su administrador inicial se crean juntos en una transacción. No requiere un secreto adicional, por lo que funciona como autorregistro público de empresas nuevas. No permite agregar sucursales a empresas existentes ni administrar la configuración global; esas operaciones requieren sesión, permisos y CSRF. El flujo separado de primer administrador para una empresa existente vacía continúa siendo local. El restablecimiento de contraseña con token de un solo uso puede completarse por HTTPS; la configuración del primer administrador de una empresa vacía existente permanece local.
+
+Ejemplo de configuración en el entorno del servidor:
+
+```text
+APP_ENV=production
+APP_PUBLIC_BASE_URL=https://erp.su-dominio.com
+```
+
+Reemplace el dominio de ejemplo por el dominio propio con certificado TLS válido. Esta configuración habilita la validación del inicio de sesión público, pero no publica ni despliega el sistema por sí sola.
 
 ### Variables de entorno
 
@@ -71,7 +84,7 @@ Cambie los identificadores por los existentes en su base de datos. El comando so
 | `APP_DB_PATH` | `var/data/system16.sqlite` | Ruta de SQLite; una ruta relativa debe permanecer dentro del proyecto |
 | `APP_BUSY_TIMEOUT_MS` | `5000` | Espera de bloqueo SQLite, máximo 60000 ms |
 | `APP_QR_HMAC_KEY` | no definida | Clave de firma QR; en local se crea una clave aleatoria privada si falta |
-| `APP_PUBLIC_BASE_URL` | localhost en desarrollo | Origen público HTTPS usado dentro de los QR; obligatorio en producción |
+| `APP_PUBLIC_BASE_URL` | localhost en desarrollo | Origen HTTPS exacto autorizado para escrituras remotas y usado por los QR; obligatorio en producción |
 
 En producción configure `APP_QR_HMAC_KEY` con un secreto robusto gestionado por el entorno (mínimo 32 caracteres) y `APP_PUBLIC_BASE_URL` con el origen HTTPS externo del portal. Mantenga persistentes las claves activas y planifique su rotación junto con la reemisión de QR: sustituir la clave actual sin conservar la anterior invalida los tokens emitidos con ella. La clave local de demostración se almacena fuera del directorio público en `var/private/keys/qr-hmac.key` con permisos restrictivos; no la incluya en backups públicos ni en el repositorio.
 
@@ -124,7 +137,7 @@ Los enlaces de búsqueda abren la ficha o consulta del registro correspondiente;
 
 ## Seguridad y límites de integración
 
-Las escrituras de la interfaz compartida se habilitan únicamente en desarrollo local. Configure HTTPS, las variables de entorno anteriores, copias de seguridad, permisos del sistema de archivos, políticas de retención y controles de despliegue antes de publicar. El portal QR solo publica los datos generales definidos; toda consulta privada vuelve a validar sesión, permiso, empresa y sucursal. `var/private/` no debe exponerse como raíz web.
+Las escrituras autenticadas se habilitan en desarrollo desde loopback y, en cualquier entorno, desde el origen HTTPS exacto de `APP_PUBLIC_BASE_URL`. El autorregistro inicial de empresa también está disponible desde ese origen configurado; las acciones de administración requieren sus controles normales de autenticación y autorización. El flujo separado para el primer administrador de una empresa existente vacía sigue siendo local. Configure HTTPS, las variables de entorno anteriores, copias de seguridad, permisos del sistema de archivos, políticas de retención y controles de despliegue antes de publicar. El portal QR solo publica los datos generales definidos; toda consulta privada vuelve a validar sesión, permiso, empresa y sucursal. `var/private/` no debe exponerse como raíz web.
 
 El esquema no contiene credenciales ni contratos de integración de terceros. Por eso la facturación externa se deja simulada; no se puede afirmar conexión con SUNAT u otro proveedor sin certificados, credenciales, endpoints y pruebas de homologación. La impresión física, la custodia KMS/HSM y los conectores cloud tampoco se simulan como integraciones reales. M13 admite captura manual de lecturas; no implica que exista hardware conectado. Los cálculos KPI y reportes usan consultas internas controladas.
 

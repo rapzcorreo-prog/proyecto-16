@@ -8,6 +8,7 @@ use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Logging\Logger;
 use App\Core\Security\CsrfToken;
+use App\Core\Security\WriteAccessPolicy;
 use App\Core\Support\ValidationException;
 use App\Modules\M05_UserAccess\Services\AuthService;
 use App\Modules\M01_CoreConfig\Services\CoreConfigService;
@@ -43,6 +44,9 @@ final readonly class CoreConfigController
         if (!in_array($mode, ['company', 'branch'], true)) {
             return $this->page($request, 'Registro no disponible', '<p class="notice">El tipo de registro solicitado no existe.</p>', 404);
         }
+        if ($mode === 'company' && !$this->companyOnboardingAllowed($request)) {
+            return $this->page($request, 'Se requiere HTTPS público', '<p class="notice">El aprovisionamiento inicial de empresas requiere acceso local o el origen HTTPS público configurado.</p>', 403);
+        }
         if ($mode === 'branch' && !$this->localAccessAllowed($request)) {
             return $this->page($request, 'Acceso local requerido', '<p class="notice">La administración de empresas y sucursales solo está disponible desde localhost durante el desarrollo.</p>', 403);
         }
@@ -51,7 +55,7 @@ final readonly class CoreConfigController
         $created = null;
         if ($request->method === 'POST') {
             if (!$this->localWriteAllowed($request)) {
-                return $this->page($request, 'Registro no disponible', '<p class="notice">El registro público solo está permitido en la demostración local.</p>', 403);
+                return $this->page($request, 'Registro no disponible', '<p class="notice">El aprovisionamiento de empresas requiere acceso local o el origen HTTPS público configurado.</p>', 403);
             }
             if (!CsrfToken::verify($request->form['csrf_token'] ?? null)) {
                 return $this->page($request, 'Solicitud no válida', '<p class="notice">CSRF rechazado. Recargue el formulario.</p>', 403);
@@ -218,7 +222,7 @@ final readonly class CoreConfigController
             if (!$localAdministrator && !$this->auth->allows((int) $identity['id'], 'M01:config:manage')) {
                 return $this->page($request, 'Acceso denegado', '<p class="error-message">No tiene autorización administrativa para M01.</p>', 403);
             }
-            if (!$this->localWriteAllowed($request)) return $this->page($request, 'Escritura local deshabilitada', '<p class="notice">Las escrituras requieren entorno development y conexión loopback.</p>', 403);
+            if (!$this->localWriteAllowed($request)) return $this->page($request, 'Escritura no disponible', '<p class="notice">Las escrituras requieren el origen HTTPS público configurado o acceso local de desarrollo.</p>', 403);
             if (!CsrfToken::verify($request->form['csrf_token'] ?? null)) return $this->page($request, 'Solicitud no válida', '<p class="notice">CSRF rechazado. Recargue el formulario.</p>', 403);
             try {
                 $action = $this->string($request->form, 'action');
@@ -405,7 +409,16 @@ final readonly class CoreConfigController
     }
 
     private function page(Request $request,string $title,string $content,int $status=200):Response{return new Response(BaseLayout::render($title,$content,$request->path,$this->auth?->currentIdentity()),$status);}
-    private function localWriteAllowed(Request $request):bool{return $this->localAccessAllowed($request);}
+    private function localWriteAllowed(Request $request):bool
+    {
+        return WriteAccessPolicy::allows($request,$this->environment->environment);
+    }
+
+    private function companyOnboardingAllowed(Request $request):bool
+    {
+        return WriteAccessPolicy::allows($request,$this->environment->environment);
+    }
+
     private function localAccessAllowed(Request $request):bool{if($this->environment->environment!=='development')return false;$host=strtolower((string)($request->server['HTTP_HOST']??''));$remote=(string)($request->server['REMOTE_ADDR']??'');$host=preg_replace('/:\d+$/','',$host)??$host;return in_array($host,['localhost','127.0.0.1','[::1]'],true)&&in_array($remote,['127.0.0.1','::1'],true);}
     private function string(array $values,string $key):string{$value=$values[$key]??'';return is_scalar($value)?trim((string)$value):'';}
     private function secret(array $values,string $key):string{return is_string($values[$key]??null)?$values[$key]:'';}

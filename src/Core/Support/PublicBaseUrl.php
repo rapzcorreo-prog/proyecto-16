@@ -7,6 +7,44 @@ use RuntimeException;
 
 final class PublicBaseUrl
 {
+    public static function matchesRequestOrigin(array $server, bool $requireHttps = false): bool
+    {
+        try {
+            $base = parse_url(self::get());
+        } catch (RuntimeException) {
+            return false;
+        }
+
+        $hostValue = $server['HTTP_HOST'] ?? null;
+        if (!is_string($hostValue) || $hostValue === '' || preg_match('/[\x00-\x20\x7f\/\\\\?#@]/', $hostValue) === 1) {
+            return false;
+        }
+        $requestHost = parse_url('http://' . $hostValue);
+        $httpsValue = $server['HTTPS'] ?? '';
+        if (!is_scalar($httpsValue)) {
+            return false;
+        }
+        if (!is_array($base) || !is_array($requestHost) || !isset($base['host'], $requestHost['host'])
+            || isset($requestHost['user']) || isset($requestHost['pass']) || isset($requestHost['path'])
+            || isset($requestHost['query']) || isset($requestHost['fragment'])) {
+            return false;
+        }
+
+        $baseScheme = strtolower((string)($base['scheme'] ?? ''));
+        $httpsValue = strtolower((string)$httpsValue);
+        $requestScheme = $httpsValue !== '' && $httpsValue !== 'off' && $httpsValue !== '0'
+            ? 'https'
+            : 'http';
+        if ($baseScheme !== $requestScheme || ($requireHttps && $baseScheme !== 'https')
+            || strtolower((string)$base['host']) !== strtolower((string)$requestHost['host'])) {
+            return false;
+        }
+
+        $basePort = (int)($base['port'] ?? ($baseScheme === 'https' ? 443 : 80));
+        $requestPort = (int)($requestHost['port'] ?? ($requestScheme === 'https' ? 443 : 80));
+        return $basePort === $requestPort;
+    }
+
     public static function get(): string
     {
         $configured = getenv('APP_PUBLIC_BASE_URL');

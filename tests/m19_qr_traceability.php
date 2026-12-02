@@ -3,11 +3,17 @@ declare(strict_types=1);
 
 use App\Core\Security\CompanyContext;
 use App\Core\Security\TenantContext;
+use App\Core\Config\EnvironmentConfig;
+use App\Core\Http\Request;
+use App\Core\Logging\Logger;
+use App\Core\Security\CsrfToken;
 use App\Core\Support\ValidationException;
 use App\Core\Support\QrCodeRenderer;
 use App\Modules\M04_Inventory\Services\InventoryService;
 use App\Modules\M05_UserAccess\Services\AuthService;
 use App\Modules\M06_Audit\Services\AuditService;
+use App\Modules\M17_PDFReports\Controllers\PDFReportsController;
+use App\Modules\M17_PDFReports\Models\ReportSelectionCatalog;
 use App\Modules\M17_PDFReports\Services\PDFReportsService;
 use App\Modules\M19_QRTraceability\Services\QRTraceabilityService;
 use App\Modules\M19_QRTraceability\Views\QRTraceabilityView;
@@ -192,6 +198,39 @@ try {
     $reportsRoot = $temporaryDirectory . DIRECTORY_SEPARATOR . 'reports';
     $reports = new PDFReportsService($db, $audit, $auth, $reportsRoot, $qr);
     $reports->setTenantContext($tenant);
+    $reportController = new PDFReportsController(
+        $reports,
+        $auth,
+        EnvironmentConfig::load($root, ['APP_ENV' => 'testing']),
+        new Logger($temporaryDirectory . DIRECTORY_SEPARATOR . 'm17.log'),
+    );
+    $reportPage = $reportController->handle(new Request('GET', '/modules/m17'));
+    $reportSections = ReportSelectionCatalog::sections();
+    $allSectionsVisible = count($reportSections) > 0;
+    foreach ($reportSections as $sectionKey => $_section) {
+        $allSectionsVisible = $allSectionsVisible
+            && str_contains($reportPage->body, 'name="sections[]" value="' . $sectionKey . '"');
+    }
+    $assert($reportPage->status === 200
+        && str_contains($reportPage->body, 'company-report-wizard')
+        && $allSectionsVisible
+        && str_contains($reportPage->body, 'Generar y descargar informe en PDF'),
+        'M17 muestra todas las secciones seleccionables dentro del marco visual actualizado');
+
+    $generatedResponse = $reportController->handle(new Request('POST', '/modules/m17/generate-company-report', [], [
+        'csrf_token' => CsrfToken::get(),
+        'sections' => ['company', 'branches'],
+    ]));
+    $assert($generatedResponse->status === 200
+        && ($generatedResponse->headers['Content-Type'] ?? '') === 'application/pdf'
+        && str_starts_with($generatedResponse->body, '%PDF-'),
+        'M17 genera y devuelve el PDF seleccionado como descarga directa');
+    $parametersQuery = $db->prepare("SELECT parameters_json FROM tbl_16_m17_pdf_log WHERE company_id=:company AND status='COMPLETED' ORDER BY id DESC LIMIT 1");
+    $parametersQuery->execute([':company' => $company]);
+    $generatedParameters = json_decode((string) $parametersQuery->fetchColumn(), true);
+    $assert(($generatedParameters['sections'] ?? null) === ['company', 'branches'],
+        'M17 persiste únicamente las secciones elegidas en el formulario');
+
     $companyReport = $reports->generateCompanyReport(['company']);
     $companyPdf = $reports->download((int) $companyReport['artifact_id']);
     $assert(str_contains($companyPdf['bytes'], 'portal empresarial'), 'el informe integral M17 incluye el QR empresarial');
@@ -217,7 +256,7 @@ try {
         session_unset();
         session_destroy();
     }
-    unset($reports, $inventory, $qr, $auth, $audit, $db, $branchQuery, $identifierQuery, $identity, $tenant);
+    unset($reportController, $reports, $inventory, $qr, $auth, $audit, $db, $branchQuery, $identifierQuery, $parametersQuery, $identity, $tenant);
     gc_collect_cycles();
     $removeTree($temporaryDirectory);
     putenv('APP_QR_HMAC_KEY');

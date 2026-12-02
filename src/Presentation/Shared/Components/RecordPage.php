@@ -102,6 +102,9 @@ final class RecordPage
         $html .= '</header>';
         if ($error !== null) $html .= '<p class="error-message" role="alert">' . $e($error) . '</p>';
         if ($mode === 'form') {
+            if (isset($definition['formNotice']) && is_string($definition['formNotice'])) {
+                $html .= '<p class="notice" role="status">' . $e($definition['formNotice']) . '</p>';
+            }
             $html .= self::form($path, $entity, $definition, $record, $options, $e, $query, $formValues);
         } elseif ($mode === 'detail' && $record !== null) {
             $html .= '<dl class="record-details">';

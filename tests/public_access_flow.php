@@ -63,6 +63,11 @@ try {
     $auth = new AuthService($connection);
     $coreService = new CoreConfigService($connection, $auth);
     $core = new CoreConfigController($coreService, $environment, $logger, $auth);
+    $productionEnvironment = EnvironmentConfig::load($root, [
+        'APP_ENV' => 'production',
+        'APP_DB_PATH' => $environment->databasePath,
+    ]);
+    $productionCore = new CoreConfigController($coreService, $productionEnvironment, $logger, $auth);
     $company = $coreService->registerCompany([
         'company_code' => 'PUB-A', 'legal_name' => 'Empresa privada A', 'default_timezone' => 'UTC', 'status' => 'ACTIVE',
     ], [[
@@ -104,7 +109,7 @@ try {
     $assert($registrationChoice->status === 200 && str_contains($registrationChoice->body, 'Crear empresa y sucursal'), 'el flujo de alta ofrece crear empresa con su primera sucursal');
     $remoteBranchForm = $router->dispatch(new Request('GET', '/modules/m1/register', ['mode' => 'branch'], [], ['HTTP_HOST' => 'erp.example.test', 'REMOTE_ADDR' => '203.0.113.8']));
     $assert($remoteBranchForm->status === 403, 'el formulario para administrar sucursales solo se abre desde localhost');
-    $registrationPage = $router->dispatch(new Request('GET', '/modules/m1/register', ['mode' => 'company']));
+    $registrationPage = $router->dispatch(new Request('GET', '/modules/m1/register', ['mode' => 'company'], [], $local));
     $assert($registrationPage->status === 200 && str_contains($registrationPage->body, 'Registrar empresa y administrador inicial'), 'el formulario de alta empresarial solicita el administrador inicial');
     $csrf = CsrfToken::get();
     $registered = $router->dispatch(new Request('POST', '/modules/m1/register', [], [
@@ -133,6 +138,59 @@ try {
     $assert($companyB > 0 && $registeredAdminId > 0
         && (int) $connection->query("SELECT COUNT(*) FROM rel_16_m5_user_roles WHERE user_id=$registeredAdminId")->fetchColumn() === 1,
         'el registro persiste el usuario y el rol inicial junto con la empresa');
+    putenv('APP_ENV=production');
+    putenv('APP_PUBLIC_BASE_URL=https://erp.example.test');
+    $demoHttpForm = $productionCore->register(new Request('GET', '/modules/m1/register', ['mode' => 'company'], [], [
+        'HTTP_HOST' => 'erp.example.test',
+        'REMOTE_ADDR' => '203.0.113.8',
+    ]));
+    $assert($demoHttpForm->status === 403, 'el aprovisionamiento inicial remoto no entrega el formulario por HTTP');
+    $demoHttpsForm = $productionCore->register(new Request('GET', '/modules/m1/register', ['mode' => 'company'], [], [
+        'HTTP_HOST' => 'erp.example.test',
+        'HTTPS' => 'on',
+        'REMOTE_ADDR' => '203.0.113.8',
+    ]));
+    $assert($demoHttpsForm->status === 200 && str_contains($demoHttpsForm->body, 'Registrar empresa y administrador inicial'),
+        'el aprovisionamiento inicial acepta el origen HTTPS público configurado');
+    $demoForm = [
+        'csrf_token' => CsrfToken::get(),
+        'mode' => 'company',
+        'company_code' => 'PUB-DEMO',
+        'legal_name' => 'Empresa de demostración HTTPS',
+        'trade_name' => 'Demo HTTPS',
+        'tax_identifier' => 'PUB-DEMO-TAX',
+        'country_code' => 'PE',
+        'default_currency_code' => 'PEN',
+        'default_timezone' => 'UTC',
+        'admin_name' => 'Administrador de demostración',
+        'admin_username' => 'demo-admin',
+        'admin_email' => 'demo-admin@example.test',
+        'password' => 'ClaveSegura-Demo-HTTPS-2026',
+        'password_confirm' => 'ClaveSegura-Demo-HTTPS-2026',
+        'branch_code' => ['HQ'],
+        'branch_name' => ['Principal'],
+        'branch_type' => ['HEAD_OFFICE'],
+        'branch_status' => ['ACTIVE'],
+    ];
+    $demoHttpRegister = $productionCore->register(new Request('POST', '/modules/m1/register', [], $demoForm, [
+        'HTTP_HOST' => 'erp.example.test',
+        'REMOTE_ADDR' => '203.0.113.8',
+    ]));
+    $assert($demoHttpRegister->status === 403
+        && (int) $connection->query("SELECT COUNT(*) FROM tbl_16_m1_companies WHERE company_code='PUB-DEMO'")->fetchColumn() === 0,
+        'un POST HTTP no crea una empresa de demostración');
+    $demoHttpsRegister = $productionCore->register(new Request('POST', '/modules/m1/register', [], $demoForm, [
+        'HTTP_HOST' => 'erp.example.test',
+        'HTTPS' => 'on',
+        'REMOTE_ADDR' => '203.0.113.8',
+    ]));
+    $demoCompanyId = (int) $connection->query("SELECT id FROM tbl_16_m1_companies WHERE company_code='PUB-DEMO'")->fetchColumn();
+    $demoAdminId = (int) $connection->query("SELECT id FROM tbl_16_m5_users WHERE company_id=$demoCompanyId AND username='demo-admin'")->fetchColumn();
+    $assert($demoHttpsRegister->status === 200 && str_contains($demoHttpsRegister->body, 'Empresa de demostración HTTPS')
+        && $demoCompanyId > 0 && $demoAdminId > 0,
+        'HTTPS aprovisiona una empresa demo, su sucursal y administrador inicial');
+    putenv('APP_ENV=development');
+    putenv('APP_PUBLIC_BASE_URL=http://10.10.0.1:8000');
     $branchPage = $router->dispatch(new Request('GET', '/modules/m1/register', ['mode' => 'branch', 'company_id' => (string) $companyB], [], $local));
     $assert($branchPage->status === 200 && str_contains($branchPage->body, 'Empresa pública B'), 'el flujo de nueva sucursal permite seleccionar una empresa existente');
     $addedBranch = $router->dispatch(new Request('POST', '/modules/m1/register', [], [
@@ -422,7 +480,7 @@ try {
         'login' => 'public-admin',
         'password' => 'ClaveSegura-Temporal-2026',
     ], ['HTTP_HOST' => '10.10.0.1:8000', 'REMOTE_ADDR' => '203.0.113.8']));
-    $assert($externalLogin->status === 403 && str_contains($externalLogin->body, 'red privada configurada'),
+    $assert($externalLogin->status === 403 && str_contains($externalLogin->body, 'origen HTTPS público configurado'),
         'rechaza el inicio de sesión desde direcciones públicas aunque el host coincida');
     $invalidLogin = $router->dispatch(new Request('POST', '/modules/m5/login', ['next' => '/modules/m2'], [
         'company_id' => (string) $companyB,
@@ -433,16 +491,88 @@ try {
     $assert($invalidLogin->status === 200 && str_contains($invalidLogin->body, 'No se pudo validar el acceso')
         && (int) ($_SESSION['retail_selected_company_id'] ?? 0) === (int) $company['company_id'],
         'muestra credenciales incorrectas sin cambiar la empresa validada');
-    $lanLogin = $router->dispatch(new Request('POST', '/modules/m5/login', ['next' => '/modules/m2'], [
+    putenv('APP_ENV=production');
+    putenv('APP_PUBLIC_BASE_URL=https://erp.example.test');
+    $productionAuthController = new AuthController($connection, $auth, $userAccess, $productionEnvironment);
+    $publicHttpLogin = $productionAuthController->login(new Request('POST', '/modules/m5/login', ['next' => '/modules/m2'], [
         'company_id' => (string) $companyB,
         'csrf_token' => CsrfToken::get(),
         'login' => 'public-admin',
         'password' => 'ClaveSegura-Temporal-2026',
-    ], $lan));
-    $assert($lanLogin->status === 303
-        && ($lanLogin->headers['Location'] ?? '') === '/access?access=success&next=%2Fmodules%2Fm2'
+    ], ['HTTP_HOST' => 'erp.example.test', 'REMOTE_ADDR' => '203.0.113.8']));
+    $assert($publicHttpLogin->status === 403, 'rechaza credenciales remotas si el origen configurado no llega por HTTPS');
+    $wrongPublicHost = $productionAuthController->login(new Request('POST', '/modules/m5/login', ['next' => '/modules/m2'], [
+        'company_id' => (string) $companyB,
+        'csrf_token' => CsrfToken::get(),
+        'login' => 'public-admin',
+        'password' => 'ClaveSegura-Temporal-2026',
+    ], ['HTTP_HOST' => 'otro.example.test', 'HTTPS' => 'on', 'REMOTE_ADDR' => '203.0.113.8']));
+    $assert($wrongPublicHost->status === 403, 'rechaza credenciales remotas si el host no coincide con el origen HTTPS configurado');
+    $publicHttpsLogin = $productionAuthController->login(new Request('POST', '/modules/m5/login', ['next' => '/modules/m2'], [
+        'company_id' => (string) $companyB,
+        'csrf_token' => CsrfToken::get(),
+        'login' => 'public-admin',
+        'password' => 'ClaveSegura-Temporal-2026',
+    ], ['HTTP_HOST' => 'erp.example.test', 'HTTPS' => 'on', 'REMOTE_ADDR' => '203.0.113.8']));
+    $assert($publicHttpsLogin->status === 303
+        && ($publicHttpsLogin->headers['Location'] ?? '') === '/access?access=success&next=%2Fmodules%2Fm2'
         && (int) $auth->currentIdentity()['company_id'] === (int) $company['company_id'],
         'autentica al usuario únicamente contra la empresa seleccionada y validada');
+    $remoteUserForm = [
+        'csrf_token' => CsrfToken::get(),
+        'entity' => 'users',
+        'action' => 'save',
+        'company_id' => (string) $companyB,
+        'default_branch_id' => (string) $branchId,
+        'username' => 'remote-user',
+        'email' => 'remote-user@example.test',
+        'display_name' => 'Usuario remoto',
+        'password' => 'ClaveSegura-Remote-User-2026',
+        'status' => 'ACTIVE',
+    ];
+    $httpsRequestServer = [
+        'HTTP_HOST' => 'erp.example.test',
+        'HTTPS' => 'on',
+        'REMOTE_ADDR' => '203.0.113.8',
+    ];
+    $wrongOriginWrite = $userController->handle(new Request('POST', '/modules/m5', [], $remoteUserForm, [
+        'HTTP_HOST' => 'otro.example.test',
+        'HTTPS' => 'on',
+        'REMOTE_ADDR' => '203.0.113.8',
+    ]));
+    $assert($wrongOriginWrite->status === 403, 'M05 no acepta escrituras autenticadas desde un origen HTTPS distinto');
+    $httpWrite = $userController->handle(new Request('POST', '/modules/m5', [], $remoteUserForm, [
+        'HTTP_HOST' => 'erp.example.test',
+        'REMOTE_ADDR' => '203.0.113.8',
+    ]));
+    $wrongPortWrite = $userController->handle(new Request('POST', '/modules/m5', [], $remoteUserForm, [
+        'HTTP_HOST' => 'erp.example.test:8443',
+        'HTTPS' => 'on',
+        'REMOTE_ADDR' => '203.0.113.8',
+    ]));
+    $invalidCsrfForm = $remoteUserForm;
+    $invalidCsrfForm['csrf_token'] = 'invalid';
+    $invalidCsrfWrite = $userController->handle(new Request('POST', '/modules/m5', [], $invalidCsrfForm, $httpsRequestServer));
+    $assert($httpWrite->status === 403 && $wrongPortWrite->status === 403 && $invalidCsrfWrite->status === 403,
+        'M05 rechaza HTTP, puerto no configurado y CSRF inválido incluso con sesión autenticada');
+    $publicUserWrite = $userController->handle(new Request('POST', '/modules/m5', [], $remoteUserForm, $httpsRequestServer));
+    $remoteUserId = (int) $connection->query("SELECT id FROM tbl_16_m5_users WHERE username='remote-user'")->fetchColumn();
+    $remoteUserCompany = (int) $connection->query("SELECT company_id FROM tbl_16_m5_users WHERE username='remote-user'")->fetchColumn();
+    $assert($publicUserWrite->status === 303 && $remoteUserId > 0 && $remoteUserCompany === (int) $company['company_id'],
+        'M05 permite alta autorizada por HTTPS y mantiene el tenant de la sesión aunque se falsifique company_id');
+    $resetToken = $auth->createResetToken($remoteUserId, (int) $company['company_id']);
+    $resetForm = ['csrf_token' => CsrfToken::get(), 'token' => $resetToken, 'password' => 'ClaveRestablecida-Publica-2026'];
+    $httpPasswordReset = $productionAuthController->reset(new Request('POST', '/modules/m5/reset', [], $resetForm, [
+        'HTTP_HOST' => 'erp.example.test',
+        'REMOTE_ADDR' => '203.0.113.8',
+    ]));
+    $publicPasswordReset = $productionAuthController->reset(new Request('POST', '/modules/m5/reset', [], $resetForm, $httpsRequestServer));
+    $assert($httpPasswordReset->status === 403
+        && $publicPasswordReset->status === 303
+        && (int) $connection->query("SELECT COUNT(*) FROM tbl_16_m5_password_reset_tokens WHERE user_id=$remoteUserId AND used_at IS NOT NULL")->fetchColumn() === 1,
+        'el restablecimiento con token de un solo uso permite HTTPS y mantiene bloqueado HTTP');
+    putenv('APP_ENV=development');
+    putenv('APP_PUBLIC_BASE_URL=http://10.10.0.1:8000');
     $successPage = $router->dispatch(new Request('GET', '/access', ['access' => 'success', 'next' => '/modules/m2']));
     $assert(str_contains($successPage->body, 'Acceso exitoso')
         && str_contains($successPage->body, 'data-success-redirect="/modules/m2"'),
@@ -453,7 +583,7 @@ try {
     $connection = null;
     echo 'OK: ' . $assertions . " comprobaciones del panel y acceso público/protegido.\n";
 } finally {
-    unset($auth, $coreService, $core, $operations, $telemetry, $userAccess, $authController, $userController, $router, $runner);
+    unset($auth, $coreService, $core, $productionCore, $productionEnvironment, $productionAuthController, $operations, $telemetry, $userAccess, $authController, $userController, $router, $runner);
     $connection = null;
     if (session_status() === PHP_SESSION_ACTIVE) {
         session_destroy();

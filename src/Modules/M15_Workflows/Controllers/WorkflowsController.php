@@ -6,6 +6,7 @@ use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Logging\Logger;
 use App\Core\Security\CsrfToken;
+use App\Core\Security\WriteAccessPolicy;
 use App\Modules\M15_Workflows\Services\WorkflowsService;
 use App\Modules\M15_Workflows\Views\WorkflowsInsightsView;
 use App\Modules\M05_UserAccess\Services\AuthService;
@@ -82,7 +83,7 @@ final readonly class WorkflowsController
         $context=$this->auth->companyContext();
         if($context===null)return new Response('',303,['Location'=>'/access?next=%2Fmodules%2Fm15']);
         if(!$this->auth->allows((int)$identity['id'],'M15:workflows:manage'))return new Response(BaseLayout::render('Acceso denegado','<p class="error-message">No tiene permiso para crear versiones de flujos.</p>','/modules/m15',$identity),403);
-        if(!$this->localWriteAllowed($request))return new Response(BaseLayout::render('Escritura local deshabilitada','<p class="notice">Las escrituras de demostración solo se permiten desde localhost.</p>','/modules/m15',$identity),403);
+        if(!$this->localWriteAllowed($request))return new Response(BaseLayout::render('Escritura no disponible','<p class="notice">Las escrituras requieren el origen HTTPS público configurado o acceso local de desarrollo.</p>','/modules/m15',$identity),403);
         if(!CsrfToken::verify($request->form['csrf_token']??null))return new Response(BaseLayout::render('Solicitud no válida','<p class="error-message">El token CSRF no es válido. Recargue la página.</p>','/modules/m15',$identity),403);
 
         $this->service->setTenantContext($context);
@@ -185,9 +186,6 @@ final readonly class WorkflowsController
 
     private function localWriteAllowed(Request $request):bool
     {
-        if($this->environment->environment!=='development')return false;
-        $host=strtolower((string)($request->server['HTTP_HOST']??''));
-        $host=preg_replace('/:\d+$/','',$host)??$host;
-        return in_array($host,['localhost','127.0.0.1','[::1]'],true)&&in_array((string)($request->server['REMOTE_ADDR']??''),['127.0.0.1','::1'],true);
+        return WriteAccessPolicy::allows($request,$this->environment->environment);
     }
 }

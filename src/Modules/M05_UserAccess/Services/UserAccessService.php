@@ -30,7 +30,8 @@ final class UserAccessService extends EntityService
             $input['role_code']=$current['role_code'];
         }
         if($entity!=='users')return parent::save($entity,$input,$id);
-        if($this->tenantContext!==null){$input['company_id']=$this->tenantContext->companyId;}
+        if($this->tenantContext===null)throw new ValidationException('Se requiere una empresa autenticada para registrar o modificar usuarios.');
+        $input['company_id']=$this->tenantContext->companyId;
         $fields=$this->catalog->get('users')['fields'];$password=(string)($input['password']??'');unset($fields['password']);$values=[];
         foreach($fields as $name=>$field){[$label,$type,$required]=$field;$default=$field[3]??null;$raw=$input[$name]??($default??'');$values[$name]=$this->normalize((string)$name,(string)$label,(string)$type,(bool)$required,$raw);}
         if($id===null&&strlen($password)<12)throw new ValidationException('La contraseña inicial debe tener al menos 12 caracteres.');
@@ -40,8 +41,28 @@ final class UserAccessService extends EntityService
         try{$this->connection->beginTransaction();if($id===null){$values['password_hash']=$this->hasher->hash($password);$values['password_changed_at']=gmdate('Y-m-d H:i:s');unset($values['updated_at']);$savedId=$this->repository->insert($entity,$values);}else{if($this->repository->find($entity,$id,$this->tenantContext?->companyId)===null)throw new ValidationException('El usuario ya no existe.');if($password!==''){$values['password_hash']=$this->hasher->hash($password);$values['password_changed_at']=gmdate('Y-m-d H:i:s');$values['must_change_password']=0;}$this->repository->update($entity,$values,$id,$this->tenantContext?->companyId);$savedId=$id;}$this->afterSave($entity,$savedId,$values,$id===null);$this->connection->commit();return $savedId;}catch(PDOException $e){if($this->connection->inTransaction())$this->connection->rollBack();if(str_contains(strtolower($e->getMessage()),'unique'))throw new ValidationException('El usuario o correo ya existe dentro de la empresa.');throw $e;}catch(Throwable $e){if($this->connection->inTransaction())$this->connection->rollBack();throw $e;}
     }
 
+    public function entity(string $key):array
+    {
+        $definition=parent::entity($key);
+        if($key==='users'&&$this->tenantContext!==null){
+            $definition['formNotice']='El usuario se registrará únicamente en la empresa de esta sesión. No es posible seleccionar otra empresa.';
+        }
+        return $definition;
+    }
+
+    public function options(string $entity,array $context=[]):array
+    {
+        if(in_array($entity,['companies','branches','users','roles'],true)&&$this->tenantContext===null)return [];
+        if($this->tenantContext!==null){
+            $context['company_id']=(string)$this->tenantContext->companyId;
+            $context['user_id']=(string)$this->tenantContext->userId;
+        }
+        return parent::options($entity,$context);
+    }
+
     public function find(string $entity,int $id):?array
     {
+        if($entity==='users'&&$this->tenantContext===null)return null;
         if (in_array($entity, ['user_sessions', 'password_reset_tokens'], true)) {
             if ($this->tenantContext === null) {
                 return null;
@@ -65,6 +86,7 @@ final class UserAccessService extends EntityService
 
     public function list(string $entity,array $query):array
     {
+        if($entity==='users'&&$this->tenantContext===null)return ['rows'=>[],'total'=>0,'page'=>1,'pages'=>1];
         if (in_array($entity, ['user_sessions', 'password_reset_tokens'], true)) {
             if ($this->tenantContext === null) {
                 return ['rows' => [], 'total' => 0, 'page' => 1, 'pages' => 1];
@@ -92,6 +114,12 @@ final class UserAccessService extends EntityService
         $result=parent::list($entity,$query);
         if($entity==='users')foreach($result['rows'] as &$row)unset($row['password_hash']);
         return $result;
+    }
+
+    public function archive(string $entity,int $id):void
+    {
+        if($entity==='users'&&$this->tenantContext===null)throw new ValidationException('Se requiere una empresa autenticada para modificar usuarios.');
+        parent::archive($entity,$id);
     }
 
     protected function prepareDomainValues(string $entity,array &$values,?int $id):void

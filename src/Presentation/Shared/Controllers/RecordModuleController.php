@@ -8,6 +8,7 @@ use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Logging\Logger;
 use App\Core\Security\CsrfToken;
+use App\Core\Security\WriteAccessPolicy;
 use App\Core\Support\EntityService;
 use App\Core\Support\ValidationException;
 use App\Modules\M04_Inventory\Services\InventoryService;
@@ -49,7 +50,7 @@ final readonly class RecordModuleController
         if($request->method==='GET'&&in_array($this->value($request->query,'action'),['new','edit'],true)&&!$canWrite)return $this->page('Acceso denegado','<p class="error-message">No tiene permiso para editar esta secciÃ³n.</p>',403);
         $error=null;
         if($request->method==='POST'){
-            if(!$this->localWriteAllowed($request))return $this->page('Escritura local deshabilitada','<p class="notice">Las escrituras de demostración solo se permiten desde localhost.</p>',403);
+            if(!$this->localWriteAllowed($request))return $this->page('Escritura no disponible','<p class="notice">Las escrituras requieren el origen HTTPS público configurado o acceso local de desarrollo.</p>',403);
             if(!$this->auth->allows((int)$identity['id'],$this->permissionForEntity($requestedEntity,true)))return $this->page('Acceso denegado','<p class="error-message">No tiene autorización para modificar esta sección.</p>',403);
             if(!CsrfToken::verify($request->form['csrf_token']??null))return $this->page('Solicitud no válida','<p class="error-message">El token CSRF no es válido. Recargue la página.</p>',403);
             try {
@@ -135,5 +136,5 @@ final readonly class RecordModuleController
         }
         return $write?$this->writePermission:$this->readPermission;
     }
-    private function localWriteAllowed(Request $request):bool{if($this->environment->environment!=='development')return false;$host=strtolower((string)($request->server['HTTP_HOST']??''));$host=preg_replace('/:\d+$/','',$host)??$host;return in_array($host,['localhost','127.0.0.1','[::1]'],true)&&in_array((string)($request->server['REMOTE_ADDR']??''),['127.0.0.1','::1'],true);}
+    private function localWriteAllowed(Request $request):bool{return WriteAccessPolicy::allows($request,$this->environment->environment);}
 }

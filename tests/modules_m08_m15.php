@@ -49,12 +49,23 @@ try{
     $einvoicing=new EInvoicingService($db,$audit,$auth);
     $m16Controller=new EInvoicingController($einvoicing,$auth,EnvironmentConfig::load($root,['APP_ENV'=>'development','APP_DB_PATH'=>$temp]),new Logger($sessionDir.DIRECTORY_SEPARATOR.'m16-controller.log'));
     $localServer=['HTTP_HOST'=>'localhost','REMOTE_ADDR'=>'127.0.0.1'];
+    $publicServer=['HTTP_HOST'=>'erp.example.test','HTTPS'=>'on','REMOTE_ADDR'=>'203.0.113.8'];
+    putenv('APP_PUBLIC_BASE_URL=https://erp.example.test');
     $invoicePage=$m16Controller->handle(new Request('GET','/modules/m16',['entity'=>'m16_electronic_invoices'],[],$localServer));
     $assert($invoicePage->status===200&&str_contains($invoicePage->body,'Generar comprobante simulado')&&str_contains($invoicePage->body,'INV-'.$suffix)&&str_contains($invoicePage->body,'no tiene validez tributaria'),'M16 lists eligible completed sales and clearly marks the form as simulated');
-    $invoiceResponse=$m16Controller->handle(new Request('POST','/modules/m16',[],['entity'=>'m16_electronic_invoices','action'=>'simulate_from_m12_sale','sale_id'=>(string)$invoiceSale,'document_kind'=>'BOLETA','csrf_token'=>CsrfToken::get()],$localServer));
+    $invoiceForm=['entity'=>'m16_electronic_invoices','action'=>'simulate_from_m12_sale','sale_id'=>(string)$invoiceSale,'document_kind'=>'BOLETA','csrf_token'=>CsrfToken::get()];
+    $httpInvoiceResponse=$m16Controller->handle(new Request('POST','/modules/m16',[],$invoiceForm,['HTTP_HOST'=>'erp.example.test','REMOTE_ADDR'=>'203.0.113.8']));
+    $wrongHostInvoiceResponse=$m16Controller->handle(new Request('POST','/modules/m16',[],$invoiceForm,['HTTP_HOST'=>'other.example.test','HTTPS'=>'on','REMOTE_ADDR'=>'203.0.113.8']));
+    $invalidCsrfInvoiceForm=$invoiceForm;$invalidCsrfInvoiceForm['csrf_token']='invalid';
+    $invalidCsrfInvoiceResponse=$m16Controller->handle(new Request('POST','/modules/m16',[],$invalidCsrfInvoiceForm,$publicServer));
+    $assert($httpInvoiceResponse->status===403&&$wrongHostInvoiceResponse->status===403&&$invalidCsrfInvoiceResponse->status===403,
+        'M16 denies remote HTTP, mismatched HTTPS host and invalid CSRF');
+    $assert((int)$db->query('SELECT COUNT(*) FROM tbl_16_m16_electronic_invoices WHERE company_id='.$company)->fetchColumn()===0,
+        'M16 rejected origins and CSRF do not create an invoice');
+    $invoiceResponse=$m16Controller->handle(new Request('POST','/modules/m16',[],$invoiceForm,$publicServer));
     parse_str((string)parse_url((string)($invoiceResponse->headers['Location']??''),PHP_URL_QUERY),$redirectQuery);
     $invoiceId=(int)($redirectQuery['id']??0);
-    $assert($invoiceResponse->status===303&&$invoiceId>0&&($redirectQuery['simulated']??'')==='1','M16 emits from its protected local form and redirects to the simulated invoice');
+    $assert($invoiceResponse->status===303&&$invoiceId>0&&($redirectQuery['simulated']??'')==='1','M16 permits an authorized write from the configured public HTTPS origin');
     $invoiceDetail=$m16Controller->handle(new Request('GET','/modules/m16',['entity'=>'m16_electronic_invoices','action'=>'view','id'=>(string)$invoiceId,'simulated'=>'1'],[],$localServer));
     $assert($invoiceDetail->status===200&&str_contains($invoiceDetail->body,'Comprobante y respuesta simulados generados')&&str_contains($invoiceDetail->body,'No se envió información a SUNAT'),'M16 confirms the simulated result on the invoice detail page');
     $invoiceQuery=$db->prepare('SELECT invoice_number,status,subtotal_minor,tax_minor,total_minor FROM tbl_16_m16_electronic_invoices WHERE id=:id AND company_id=:company');
@@ -103,7 +114,7 @@ try{
         'csrf_token'=>CsrfToken::get(),
         'definition_id'=>(string)$autoDefinition,
         'steps'=>[['name'=>'Revisión de gasto','type'=>'APPROVAL','approver_user_ids'=>[(string)$admin]]],
-    ],['HTTP_HOST'=>'localhost:8000','REMOTE_ADDR'=>'127.0.0.1']));
+    ],$publicServer));
     $guidedVersion=(int)$db->query("SELECT id FROM tbl_16_m15_workflow_versions WHERE workflow_definition_id=".$autoDefinition." AND company_id=".$company." ORDER BY id DESC LIMIT 1")->fetchColumn();
     $guidedSteps=$db->prepare('SELECT step_code,step_type,configuration_json FROM tbl_16_m15_workflow_steps WHERE workflow_version_id=:version AND company_id=:company ORDER BY step_order');
     $guidedSteps->execute([':version'=>$guidedVersion,':company'=>$company]);$guidedRows=$guidedSteps->fetchAll(PDO::FETCH_ASSOC);

@@ -1401,31 +1401,57 @@ footer {
 }
 .report-section-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    align-items: stretch;
     gap: .65rem;
     margin-top: .8rem;
 }
 .report-section-option {
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: 1.1rem minmax(0, 1fr);
+    align-items: start;
     gap: .65rem;
+    min-width: 0;
+    min-height: 6rem;
     border: 1px solid #dbe4ec;
     border-radius: 8px;
     padding: .8rem;
     background: #fbfdff;
     cursor: pointer;
+    transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease;
 }
-.report-section-option input {
-    margin-top: .2rem;
+.report-section-option:hover,
+.report-section-option:focus-within {
+    border-color: #8db4d0;
+    background: #f5faff;
+}
+.report-section-option:has(> input:checked) {
+    border-color: #2b6f9c;
+    background: #edf6fc;
+    box-shadow: inset 0 0 0 1px #2b6f9c;
+}
+.company-report-form .report-section-option > input[type="checkbox"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    min-height: 1.1rem;
+    margin: .15rem 0 0;
+    padding: 0;
+    flex: 0 0 1.1rem;
+    border-radius: .2rem;
     accent-color: #1d5d8b;
 }
 .report-section-option span {
     display: grid;
+    min-width: 0;
     gap: .25rem;
+}
+.report-section-option strong {
+    color: #173852;
+    line-height: 1.3;
 }
 .report-section-option small {
     color: #5c6c7a;
-    line-height: 1.35;
+    line-height: 1.4;
 }
 .report-date-grid {
     display: grid;
@@ -1433,9 +1459,18 @@ footer {
     gap: 1rem;
 }
 @media (max-width: 760px) {
-    .report-section-grid,
     .report-date-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .report-section-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .company-report-form fieldset {
+        padding: .75rem;
     }
 }
 

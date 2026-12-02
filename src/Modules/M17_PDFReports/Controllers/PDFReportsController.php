@@ -48,7 +48,7 @@ final readonly class PDFReportsController
             if ($identity !== null) {
                 $wizard = $this->companyReportWizard($identity);
                 return new Response(
-                    str_replace('<main>', '<main>' . $wizard, $response->body),
+                    str_replace('<div class="module-content">', '<div class="module-content">' . $wizard, $response->body),
                     $response->status,
                     $response->headers,
                 );

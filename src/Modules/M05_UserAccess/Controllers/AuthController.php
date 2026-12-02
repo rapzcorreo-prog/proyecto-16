@@ -8,6 +8,7 @@ use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Security\CsrfToken;
 use App\Core\Support\PublicBaseUrl;
+use App\Core\Security\WriteAccessPolicy;
 use App\Core\Support\ValidationException;
 use App\Modules\M05_UserAccess\Services\AuthService;
 use App\Modules\M05_UserAccess\Services\UserAccessService;
@@ -93,7 +94,7 @@ final readonly class AuthController
             return $this->retailPage('Empresa inactiva',RetailAuthView::notice('Empresa inactiva','La empresa seleccionada no existe o está inactiva. Regresa a la lista y selecciona una empresa activa.'),404);
         }
         if($request->method==='POST'){
-            if(!$this->loginAllowed($request))return $this->retailPage('Acceso local requerido',RetailAuthView::notice('Acceso local requerido','El inicio de sesión está limitado a localhost o a la red privada configurada en esta versión de demostración.'),403);
+            if(!$this->loginAllowed($request))return $this->retailPage('Acceso no disponible',RetailAuthView::notice('Acceso no disponible','El acceso remoto solo está disponible mediante el origen HTTPS público configurado.'),403);
             $login=$this->value($request->form,'login');$password=$this->secret($request->form,'password');
             if($companyId<1||$login===''||$password===''){$error='No se pudo validar el acceso. Revise los datos e inténtelo nuevamente.';}
             elseif($this->auth->authenticate($login,$password,$companyId)){
@@ -123,7 +124,7 @@ final readonly class AuthController
         $count->execute([':company'=>$companyId]);
         if((int)$count->fetchColumn()>0)return new Response('',303,['Location'=>'/modules/m5/login?company_id='.$companyId]);
         if($request->method==='POST'){
-            if(!$this->local($request))return $this->page('Registro no disponible','<p class="error-message">La creación del primer administrador solo está permitida localmente.</p>',403);
+            if(!$this->local($request))return $this->page('Registro no disponible','<p class="error-message">La creación del primer administrador para una empresa existente solo está permitida localmente.</p>',403);
             if(!CsrfToken::verify($request->form['csrf_token']??null))return $this->page('Solicitud no válida','<p class="error-message">Token CSRF no válido.</p>',403);
             $branchId=(int)($request->form['branch_id']??0);
             try{
@@ -163,14 +164,14 @@ final readonly class AuthController
     }
     public function reset(Request $request):Response
     {
-        $error='';if($request->method==='POST'){if(!$this->local($request)||!CsrfToken::verify($request->form['csrf_token']??null))return $this->page('Solicitud no válida','<p class="error-message">La solicitud no es válida.</p>',403);try{$this->auth->resetPassword($this->value($request->form,'token'),$this->secret($request->form,'password'));return new Response('',303,['Location'=>'/modules/m5/login?reset=1']);}catch(Throwable $e){$error=$e instanceof ValidationException?$e->getMessage():'No se pudo completar el restablecimiento.';}}
+        $error='';if($request->method==='POST'){if(!WriteAccessPolicy::allows($request,$this->environment->environment)||!CsrfToken::verify($request->form['csrf_token']??null))return $this->page('Solicitud no válida','<p class="error-message">La solicitud no es válida.</p>',403);try{$this->auth->resetPassword($this->value($request->form,'token'),$this->secret($request->form,'password'));return new Response('',303,['Location'=>'/modules/m5/login?reset=1']);}catch(Throwable $e){$error=$e instanceof ValidationException?$e->getMessage():'No se pudo completar el restablecimiento.';}}
         $body='<section class="module-panel auth-panel"><h2>Restablecer contraseña</h2>'.($error!==''?'<p class="error-message" role="alert">'.$this->e($error).'</p>':'').'<form method="post" class="record-form"><input type="hidden" name="csrf_token" value="'.$this->e(CsrfToken::get()).'"><label class="form-field">Token de recuperación<input name="token" required autocomplete="one-time-code"></label><label class="form-field">Nueva contraseña<input name="password" type="password" required minlength="12" autocomplete="new-password"></label><button class="button">Cambiar contraseña</button></form><p><a href="/modules/m5/login">Volver al acceso</a></p></section>';return $this->page('M05 · Restablecer contraseña',$body);
     }
     public function issueReset(Request $request):Response
     {
         $identity=$this->auth->currentIdentity();
         if($identity===null)return new Response('',303,['Location'=>'/modules/m5/login']);
-        if(!$this->local($request)||!CsrfToken::verify($request->form['csrf_token']??null)||!$this->auth->allows((int)$identity['id'],'M05:users:manage'))return $this->page('Acceso denegado','<p class="error-message">No autorizado.</p>',403);
+        if(!WriteAccessPolicy::allows($request,$this->environment->environment)||!CsrfToken::verify($request->form['csrf_token']??null)||!$this->auth->allows((int)$identity['id'],'M05:users:manage'))return $this->page('Acceso denegado','<p class="error-message">No autorizado.</p>',403);
         $userId=(int)($request->form['user_id']??0);
         try{
             $token=$this->auth->createResetToken($userId,(int)$identity['company_id']);
@@ -178,7 +179,7 @@ final readonly class AuthController
             $message=$e instanceof ValidationException?$e->getMessage():'No se pudo emitir el token.';
             return $this->page('Restablecimiento no disponible','<p class="error-message">'.$this->e($message).'</p>',422);
         }
-        $body='<section class="module-panel"><h2>Token de recuperación emitido</h2><p>Copie el token ahora; no se guarda en claro ni se volverá a mostrar.</p><code class="one-time-token">'.$this->e($token).'</code><p>Válido durante una hora en este entorno local.</p><a class="button" href="/modules/m5?entity=password_reset_tokens">Ver metadatos del token</a></section>';
+        $body='<section class="module-panel"><h2>Token de recuperación emitido</h2><p>Copie el token ahora; no se guarda en claro ni se volverá a mostrar.</p><code class="one-time-token">'.$this->e($token).'</code><p>Válido durante una hora.</p><a class="button" href="/modules/m5?entity=password_reset_tokens">Ver metadatos del token</a></section>';
         return $this->page('M05 · Token emitido',$body);
     }
     private function page(string $title,string $content,int $status=200):Response{return new Response(BaseLayout::render($title,$content,'/access',$this->auth->currentIdentity()),$status);}
@@ -188,19 +189,14 @@ final readonly class AuthController
     private function safeNext(string $path):string{return preg_match('~^/modules/m(?:[2-9]|1[0-9]|20)(?:/[^?#]*)?$~',$path)===1?$path:'/';}
     private function loginAllowed(Request $request):bool
     {
-        if($this->environment->environment!=='development')return false;
-        if($this->local($request))return true;
-        try{$base=parse_url(PublicBaseUrl::get());}
-        catch(\RuntimeException){return false;}
-        $requestHost=parse_url('http://'.(string)($request->server['HTTP_HOST']??''));
-        if(!is_array($base)||!is_array($requestHost)||!isset($base['host'],$requestHost['host'])
-            ||strtolower((string)$base['host'])!==strtolower((string)$requestHost['host']))return false;
-        $baseScheme=strtolower((string)($base['scheme']??''));
-        $requestScheme=!empty($request->server['HTTPS'])&&strtolower((string)$request->server['HTTPS'])!=='off'?'https':'http';
-        if($baseScheme!==$requestScheme)return false;
-        $basePort=(int)($base['port']??($baseScheme==='https'?443:80));
-        $requestPort=(int)($requestHost['port']??($requestScheme==='https'?443:80));
-        return $basePort===$requestPort&&$this->privateClientAddress((string)($request->server['REMOTE_ADDR']??''));
+        if($this->environment->environment==='development'&&$this->local($request))return true;
+        $httpsValue=$request->server['HTTPS']??'';
+        $requestIsHttp=is_scalar($httpsValue)
+            &&in_array(strtolower((string)$httpsValue),['','off','0'],true);
+        if(PublicBaseUrl::matchesRequestOrigin($request->server,true))return true;
+        return $requestIsHttp&&$this->environment->environment==='development'
+            &&PublicBaseUrl::matchesRequestOrigin($request->server)
+            &&$this->privateClientAddress((string)($request->server['REMOTE_ADDR']??''));
     }
     private function privateClientAddress(string $address):bool
     {
