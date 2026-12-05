@@ -186,6 +186,6 @@ final readonly class AuthService
     private function startSession():void
     {
         if(session_status()===PHP_SESSION_ACTIVE)return;if(headers_sent())throw new \RuntimeException('No se puede iniciar la sesión después de enviar contenido.');
-        session_name('S16DEMO');session_set_cookie_params(['httponly'=>true,'secure'=>isset($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','samesite'=>'Lax','path'=>'/']);if(!session_start())throw new \RuntimeException('No se pudo iniciar la sesión.');
+        session_name('S16DEMO');session_set_cookie_params(['httponly'=>true,'secure'=>(isset($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')||strtolower(trim(explode(',',(string)($_SERVER['HTTP_X_FORWARDED_PROTO']??''))[0]))==='https','samesite'=>'Lax','path'=>'/']);if(!session_start())throw new \RuntimeException('No se pudo iniciar la sesión.');
     }
 }

@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: retail-erp-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /access
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEMO_PUBLIC_ACCESS
+        value: "1"
+      - key: APP_DB_PATH
+        value: /var/data/system16.sqlite
+      - key: APP_BUSY_TIMEOUT_MS
+        value: "5000"
+      - key: PORT
+        value: "10000"
+      - key: DEMO_ADMIN_PASSWORD
+        value: Demo2026!Retail

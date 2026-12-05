@@ -38,7 +38,8 @@ final class CsrfToken
         session_name('S16DEMO');
         session_set_cookie_params([
             'httponly' => true,
-            'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'secure' => (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || strtolower(trim(explode(',', (string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))[0])) === 'https',
             'samesite' => 'Lax',
             'path' => '/',
         ]);
