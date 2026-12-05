@@ -3,12 +3,13 @@ declare(strict_types=1);
 
 namespace App\Modules\M02_Operations\Controllers;
 
+
+use App\Core\Security\PublicDemoWriteAccess;
 use App\Core\Config\EnvironmentConfig;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Logging\Logger;
 use App\Core\Security\CsrfToken;
-use App\Core\Security\WriteAccessPolicy;
 use App\Core\Support\ValidationException;
 use App\Modules\M02_Operations\Services\OperationsService;
 use App\Modules\M02_Operations\Views\OperationsView;
@@ -41,7 +42,7 @@ final readonly class OperationsController
         $source=$request->method==='POST'?$request->form:$request->query;$entity=$this->string($source,'entity');$error=null;
         if($request->method==='POST'){
             if(!$this->auth->allows((int)$identity['id'],'M02:operations:manage'))return $this->page($request,'Acceso denegado','<p class="error-message">No tiene autorización para modificar operaciones.</p>',403);
-            if(!$this->localWriteAllowed($request))return $this->page($request,'Escritura no disponible','<p class="notice">Las escrituras requieren el origen HTTPS público configurado o acceso local de desarrollo.</p>',403);
+            if(!$this->localWriteAllowed($request))return $this->page($request,'Escritura local deshabilitada','<p class="notice">Las escrituras requieren entorno development y conexión loopback.</p>',403);
             if(!CsrfToken::verify($request->form['csrf_token']??null))return $this->page($request,'Solicitud no válida','<p class="notice">CSRF rechazado. Recargue el formulario.</p>',403);
             try{$action=$this->string($request->form,'action');$id=(int)($request->form['id']??0);if($action==='save')$this->service->save($entity,$request->form,$id>0?$id:null);elseif($action==='archive')$this->service->archive($entity,$id);elseif($action==='transition')$this->service->transition($entity,$id,$this->string($request->form,'transition'),$this->string($request->form,'notes'),$this->string($request->form,'assigned_to_reference')?:null);else throw new ValidationException('La acción solicitada no está disponible.');return new Response('',303,['Location'=>$request->path.'?entity='.$entity]);}
             catch(Throwable $exception){$error=$exception instanceof ValidationException?$exception->getMessage():'La operación no pudo completarse.';if(!$exception instanceof ValidationException)$this->logger->error('m02','Falló una operación de procesos.',['exception'=>$exception::class]);}
@@ -62,6 +63,9 @@ final readonly class OperationsController
         catch(Throwable $exception){$this->logger->error('m02','No se pudo cargar la pantalla de operaciones.',['exception'=>$exception::class]);return $this->page($request,'Sección no disponible','<p class="notice">La sección solicitada no existe.</p>',404);}
     }
     private function page(Request $request,string $title,string $content,int $status=200):Response{return new Response(BaseLayout::render($title,$content,$request->path,$this->auth?->currentIdentity()),$status);}
-    private function localWriteAllowed(Request $request):bool{return WriteAccessPolicy::allows($request,$this->environment->environment);}
+    private function localWriteAllowed(Request $request): bool
+    {
+        return PublicDemoWriteAccess::allows($request, $this->environment);
+    }
     private function string(array $values,string $key):string{$value=$values[$key]??'';return is_scalar($value)?trim((string)$value):'';}
 }

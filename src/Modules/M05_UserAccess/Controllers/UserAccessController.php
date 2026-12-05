@@ -3,12 +3,13 @@ declare(strict_types=1);
 
 namespace App\Modules\M05_UserAccess\Controllers;
 
+
+use App\Core\Security\PublicDemoWriteAccess;
 use App\Core\Config\EnvironmentConfig;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Logging\Logger;
 use App\Core\Security\CsrfToken;
-use App\Core\Security\WriteAccessPolicy;
 use App\Core\Support\ValidationException;
 use App\Modules\M05_UserAccess\Services\AuthService;
 use App\Modules\M05_UserAccess\Services\UserAccessService;
@@ -106,7 +107,7 @@ final readonly class UserAccessController
             return $this->page('Acceso denegado', '<p class="error-message">No tiene permiso para asignar permisos.</p>', 403);
         }
         if (!$this->localWriteAllowed($request)) {
-            return $this->page('Escritura no disponible', '<p class="notice">Las escrituras requieren el origen HTTPS público configurado o acceso local de desarrollo.</p>', 403);
+            return $this->page('Escritura local deshabilitada', '<p class="notice">Las escrituras de demostración solo se permiten desde localhost.</p>', 403);
         }
         if (!CsrfToken::verify($request->form['csrf_token'] ?? null)) {
             return $this->page('Solicitud no válida', '<p class="notice">El token CSRF no es válido. Recargue la página.</p>', 403);
@@ -130,6 +131,6 @@ final readonly class UserAccessController
 
     private function localWriteAllowed(Request $request): bool
     {
-        return WriteAccessPolicy::allows($request,$this->environment->environment);
+        return PublicDemoWriteAccess::allows($request, $this->environment);
     }
 }

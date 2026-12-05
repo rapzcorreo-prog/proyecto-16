@@ -1,12 +1,13 @@
 <?php
 declare(strict_types=1);
 namespace App\Modules\M16_EInvoicing\Controllers;
+
+use App\Core\Security\PublicDemoWriteAccess;
 use App\Core\Config\EnvironmentConfig;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Logging\Logger;
 use App\Core\Security\CsrfToken;
-use App\Core\Security\WriteAccessPolicy;
 use App\Core\Support\ValidationException;
 use App\Modules\M16_EInvoicing\Services\EInvoicingService;
 use App\Modules\M05_UserAccess\Services\AuthService;
@@ -59,7 +60,7 @@ final readonly class EInvoicingController
         $context=$this->auth->companyContext();
         if($context===null)return new Response('',303,['Location'=>'/access?next=%2Fmodules%2Fm16']);
         if(!$this->auth->allows((int)$identity['id'],'M16:einvoicing:manage'))return new Response(BaseLayout::render('Acceso denegado','<p class="error-message">No tiene permiso para emitir comprobantes.</p>','/modules/m16',$identity),403);
-        if(!$this->localWriteAllowed($request))return new Response(BaseLayout::render('Escritura no disponible','<p class="notice">Las escrituras requieren el origen HTTPS público configurado o acceso local de desarrollo.</p>','/modules/m16',$identity),403);
+        if(!$this->localWriteAllowed($request))return new Response(BaseLayout::render('Escritura local deshabilitada','<p class="notice">Las escrituras de demostración solo se permiten desde localhost.</p>','/modules/m16',$identity),403);
         if(!CsrfToken::verify($request->form['csrf_token']??null))return new Response(BaseLayout::render('Solicitud no válida','<p class="error-message">El token CSRF no es válido. Recargue la página.</p>','/modules/m16',$identity),403);
 
         $this->service->setTenantContext($context);
@@ -114,8 +115,8 @@ final readonly class EInvoicingController
         return substr_replace($body,$content,$position,0);
     }
 
-    private function localWriteAllowed(Request $request):bool
+    private function localWriteAllowed(Request $request): bool
     {
-        return WriteAccessPolicy::allows($request,$this->environment->environment);
+        return PublicDemoWriteAccess::allows($request, $this->environment);
     }
 }

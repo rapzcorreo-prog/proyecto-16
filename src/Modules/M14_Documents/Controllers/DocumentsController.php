@@ -1,12 +1,13 @@
 <?php
 declare(strict_types=1);
 namespace App\Modules\M14_Documents\Controllers;
+
+use App\Core\Security\PublicDemoWriteAccess;
 use App\Core\Config\EnvironmentConfig;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Logging\Logger;
 use App\Core\Security\CsrfToken;
-use App\Core\Security\WriteAccessPolicy;
 use App\Core\Support\ValidationException;
 use App\Modules\M05_UserAccess\Services\AuthService;
 use App\Modules\M14_Documents\Services\DocumentsService;
@@ -47,11 +48,14 @@ final readonly class DocumentsController
     private function uploadForm(array $branches):string
     {$html='<section class="module-panel"><h2>Agregar documento</h2><form method="post" enctype="multipart/form-data" action="/modules/m14/upload" class="record-form"><input type="hidden" name="csrf_token" value="'.htmlspecialchars(CsrfToken::get(),ENT_QUOTES,'UTF-8').'"><label>Código<input name="document_code" required maxlength="100" pattern="[A-Za-z0-9._-]{3,100}"></label><label>Título<input name="title" required maxlength="250"></label><label>Descripción<textarea name="description" maxlength="5000"></textarea></label><label>Sucursal<select name="branch_id"><option value="">Toda la empresa</option>';foreach($branches as $branch)$html.='<option value="'.(int)$branch['id'].'">'.htmlspecialchars((string)($branch['branch_name']??$branch['label']??''),ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'</option>';$html.='</select></label><label>Archivo PDF, JPEG, PNG o texto<input type="file" name="document" accept="application/pdf,image/jpeg,image/png,text/plain" required></label><button class="button button-primary">Guardar documento</button><p class="form-hint">Máximo 10 MB. Los archivos se guardan en almacenamiento privado fuera del directorio público.</p></form></section>';return $html;}
     private function upload(Request $request):Response
-    {$identity=$this->auth->currentIdentity();if($identity===null)return new Response('',303,['Location'=>'/access']);if(!$this->auth->allows((int)$identity['id'],'M14:documents:manage'))return $this->message('Acceso denegado','No tiene permiso para agregar documentos.',403);if(!$this->localWriteAllowed($request))return $this->message('Escritura no disponible','Las escrituras requieren el origen HTTPS público configurado o acceso local de desarrollo.',403);if(!CsrfToken::verify($request->form['csrf_token']??null))return $this->message('Solicitud no válida','El token CSRF no es válido.',403);
+    {$identity=$this->auth->currentIdentity();if($identity===null)return new Response('',303,['Location'=>'/access']);if(!$this->auth->allows((int)$identity['id'],'M14:documents:manage'))return $this->message('Acceso denegado','No tiene permiso para agregar documentos.',403);if(!$this->localWriteAllowed($request))return $this->message('Escritura local deshabilitada','Las escrituras solo se permiten desde localhost en desarrollo.',403);if(!CsrfToken::verify($request->form['csrf_token']??null))return $this->message('Solicitud no válida','El token CSRF no es válido.',403);
         $this->setTenant();try{$file=$request->files['document']??[];$this->service->uploadDocument($request->form,is_array($file)?$file:[]);return new Response('',303,['Location'=>'/modules/m14?saved=1']);}catch(Throwable $e){return $this->message('No se pudo guardar el documento',$e instanceof ValidationException?$e->getMessage():'Error al almacenar el archivo.',422);}}
     private function download(Request $request):Response
     {$identity=$this->auth->currentIdentity();if($identity===null)return new Response('',303,['Location'=>'/access']);if(!$this->auth->allows((int)$identity['id'],'M14:documents:read'))return $this->message('Acceso denegado','No tiene permiso para consultar documentos.',403);$this->setTenant();try{$versionId=isset($request->query['version_id'])?(int)$request->query['version_id']:null;$document=$this->service->download((int)($request->query['id']??0),$versionId);$name=str_replace(["\r","\n",'"'],'_',basename((string)$document['name']));return new Response($document['bytes'],200,['Content-Type'=>(string)$document['mime'],'Content-Length'=>(string)strlen($document['bytes']),'Content-Disposition'=>'attachment; filename="'.$name.'"','Cache-Control'=>'private, no-store']);}catch(Throwable){return $this->message('Documento no disponible','El archivo solicitado no está disponible.',404);}}
     private function setTenant():void{$context=$this->auth->companyContext();if($context===null)throw new \LogicException('Se requiere una empresa autenticada.');$this->service->setTenantContext($context);}
-    private function localWriteAllowed(Request $request):bool{return WriteAccessPolicy::allows($request,$this->environment->environment);}
+    private function localWriteAllowed(Request $request): bool
+    {
+        return PublicDemoWriteAccess::allows($request, $this->environment);
+    }
     private function message(string $title,string $message,int $status):Response{return new Response(BaseLayout::render($title,'<section class="module-panel"><p class="error-message">'.htmlspecialchars($message,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'</p><a class="button button-secondary" href="/modules/m14">Volver a documentos</a></section>','/modules/m14',$this->auth->currentIdentity()),$status);}
 }
